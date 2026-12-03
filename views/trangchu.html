@@ -194,7 +194,7 @@
             }
             
             try {
-                const res = await fetch("/dang-nhap", {
+                const res = await fetch("/xac-thuc/dang-nhap", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     credentials: "include", // Gửi cookie cùng với yêu cầu
@@ -221,7 +221,7 @@
             }
 
             try {
-                const res = await fetch("/dang-nhap/otp", {
+                const res = await fetch("/xac-thuc/otp", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     credentials: "include", // Gửi cookie cùng với yêu cầu
@@ -243,12 +243,5 @@
             }
         }
     </script>
-
-    <script>
-        const btn2 = document.querySelector("#btn-verify");
-        btn2.addEventListener("click", verifyOTP);
-        
-    </script>
-
 </body>
 </html>

@@ -30,7 +30,7 @@ const createAccount = async (req, res) => {
    if(duplicate) { return res.status(409).json({ message: "This account already exist." }); }
 
    try {
-      const hashedPassword = await bcrypt.hash(password, 10)
+      const hashedPassword = await bcrypt.hash(password, 10);
 
       const newAccount = await Account.create({
          "userName": userName,

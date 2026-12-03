@@ -26,7 +26,7 @@ app.use("/", express.static(path.join(__dirname, "views")));
 app.use("/", require(path.join(__dirname, "routes", "root"))); //Trang chủ
 
 /* ================== APIs ================== */
-app.use("/dang-nhap", require(path.join(__dirname, "routes", "api", "auth"))); //Đăng nhập
+app.use("/xac-thuc", require(path.join(__dirname, "routes", "api", "auth"))); //Đăng nhập
 
 app.use("/refresh", require(path.join(__dirname, "routes", "api", "refresh"))); //Refresh token
 
