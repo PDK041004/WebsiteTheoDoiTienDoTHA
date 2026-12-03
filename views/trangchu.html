@@ -124,7 +124,7 @@
                 </div>
 
                 <div class="modal-body">
-                    <form onsubmit="login(event)">
+                    <form onsubmit="verifyOTP(event)">
                         <div class="mb-3">
                             <label>Tên đăng nhập</label>
                             <input type="text" id="user" class="form-control" required>
@@ -141,7 +141,7 @@
                             <button id="btn-verify" class="btn btn-danger w-100" style="margin-top: 16px;" onclick="verifyOTP">Xác thực OTP</button>
                         </div>
 
-                        <button id="btn-reg" class="btn btn-danger w-100" onclick="login">Đăng nhập</button>
+                        <button id="btn-reg" class="btn btn-danger w-100" onclick="login(event)">Đăng nhập</button>
 
                         <!-- QUÊN MẬT KHẨU -->
                         <div class="mb-3 text-end" style="margin-top: 10px; margin-right: 5px;">
@@ -194,7 +194,7 @@
             }
 
             try {
-                const res = await fetch("/dang-nhap", {
+                const res = await fetch("/xac-thuc/dang-nhap", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     credentials: "include",
@@ -209,7 +209,7 @@
 
                 // Đúng mật khẩu: mới hiện ô OTP và khóa hai ô nhập
                 document.getElementById("otpBox").style.display = "block";
-                document.getElementById("btn-reg").style.display = "none";
+                document.getElementById("btn-reg").textContent = "Gửi lại mã OTP";
                 document.getElementById("user").readOnly = true;
                 document.getElementById("pass").readOnly = true;
             } catch (err) {
@@ -236,7 +236,7 @@
             }
 
             try {
-                const res = await fetch("/dang-nhap/otp", {
+                const res = await fetch("/xac-thuc/otp", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     credentials: "include",
@@ -259,12 +259,5 @@
             }
         }
     </script>
-
-    <script>
-        const btn2 = document.querySelector("#btn-verify");
-        btn2.addEventListener("click", verifyOTP);
-        
-    </script>
-
 </body>
 </html>

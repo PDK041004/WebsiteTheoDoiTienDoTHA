@@ -4,7 +4,7 @@ const router = express.Router();
 const authController = require(path.join(__dirname, "..", "..", "controllers", "authController"));
 
 /* ================== Đăng nhập ================== */
-router.post("/", authController.handleSignIn);
+router.post("/dang-nhap", authController.handleSignIn);
 
 router.post("/otp", authController.verifyOTP);
 
