@@ -27,7 +27,8 @@ const handleSignIn = async (req, res) => {
 
       const newOtp = await OTP.create({
          account: account._id,
-         otp: hashedOtp
+         otp: hashedOtp,
+         expiryTime: new Date(Date.now() + 5 * 60 * 1000)
       });
 
       account.otp = newOtp._id;

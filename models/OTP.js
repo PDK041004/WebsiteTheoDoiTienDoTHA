@@ -14,8 +14,7 @@ const otpSchema = new Schema({
    },
    expiryTime: {
       type: Date,
-      require: true,
-      default: new Date(Date.now() + 5 * 60 * 1000)
+      require: true
    }
 }, { timestamps: true });
 
