@@ -6,262 +6,263 @@
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-
 <body>
+    <!-- HEADER -->
+    <nav class="navbar navbar-dark bg-danger">
+        <div class="container">
+            <span class="navbar-brand">QUẢN TRỊ HỆ THỐNG</span>
+            <div class="ms-auto">
+            <button class="btn btn-outline-light" onclick="signOut()">Đăng xuất</button>
+            </div>
+        </div>
+    </nav>
 
-<!-- HEADER -->
-<nav class="navbar navbar-dark bg-danger">
-    <div class="container">
-        <span class="navbar-brand">QUẢN TRỊ HỆ THỐNG</span>
-        <div class="ms-auto">
-          <a href="/homepage" class="btn btn-outline-light">Đăng xuất</a>
-    </div>
-    </div>
-</nav>
+    <div class="container mt-4">
+        <h4>Quản lý tài khoản & phân quyền</h4>
+        <!-- BUTTON -->
+        <button class="btn btn-danger mb-3" data-bs-toggle="modal" data-bs-target="#addModal">
+            + Thêm tài khoản
+        </button>
 
-<div class="container mt-4">
+        <!-- TABLE -->
+        <table class="table table-bordered">
+            <thead class="table-danger">
+                <tr>
+                    <th>ID</th>
+                    <th>Tên đăng nhập</th>
+                    <th>Họ tên</th>
+                    <th>Vai trò</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
 
-    <h4>Quản lý tài khoản & phân quyền</h4>
-
-    <!-- BUTTON -->
-    <button class="btn btn-danger mb-3" data-bs-toggle="modal" data-bs-target="#addModal">
-        + Thêm tài khoản
-    </button>
-
-    <!-- TABLE -->
-    <table class="table table-bordered">
-        <thead class="table-danger">
-            <tr>
-                <th>ID</th>
-                <th>Tên đăng nhập</th>
-                <th>Họ tên</th>
-                <th>Vai trò</th>
-                <th>Thao tác</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            <tr>
-                <td>1</td>
-                <td>admin</td>
-                <td>Quản trị</td>
-                <td>
-                    <span class="badge bg-danger">Admin</span>
-                </td>
-                <td>
-                    <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editModal">Sửa</button>
-                    <button class="btn btn-danger btn-sm">Xóa</button>
-                </td>
-            </tr>
-
-            <tr>
-                <td>2</td>
-                <td>user01</td>
-                <td>Nguyễn Văn A</td>
-                <td>
-                    <span class="badge bg-primary">Người dân</span>
-                </td>
-                <td>
-                    <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editModal">Sửa</button>
-                    <button class="btn btn-danger btn-sm">Xóa</button>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-
-</div>
-
-<!-- MODAL THÊM -->
-<div class="modal fade" id="addModal">
-<div class="modal-dialog">
-<div class="modal-content">
-
-    <div class="modal-header bg-danger text-white">
-        <h5>Thêm tài khoản</h5>
-        <button class="btn-close" data-bs-dismiss="modal"></button>
+            <tbody></tbody>
+        </table>
     </div>
 
-    <div class="modal-body">
-        <form onsubmit="addUser(event)">
+    <!-- MODAL THÊM -->
+    <div class="modal fade" id="addModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5>Thêm tài khoản</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
 
-            <div class="mb-2">
-                <label>Tên đăng nhập</label>
-                <input type="text" class="form-control">
+                <div class="modal-body">
+                    <form onsubmit="addUser(event)">
+                        <div class="mb-2">
+                            <label>Tên đăng nhập</label>
+                            <input type="user-name" class="form-control">
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Số điện thoại</label>
+                            <input type="phone-number" maxlength="10" class="form-control">
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Mật khẩu</label>
+                            <input type="password" class="form-control">
+                        </div>
+
+                        <!-- <div class="mb-2">
+                            <label>Họ tên</label>
+                            <input type="text" class="form-control">
+                        </div> -->
+
+                        <div class="mb-2">
+                            <label>Vai trò</label>
+                            <select class="form-control">
+                                <option value="0" selected>Người dân</option>
+                                <option value="1">Chấp hành viên</option>
+                                <option value="2">Công chức viên</option>
+                                <option value="3">Admin</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-danger w-100">Lưu</button>
+                    </form>
+                </div>
             </div>
-
-            <div class="mb-2">
-                <label>Mật khẩu</label>
-                <input type="password" class="form-control">
-            </div>
-
-            <div class="mb-2">
-                <label>Họ tên</label>
-                <input type="text" class="form-control">
-            </div>
-
-            <div class="mb-2">
-                <label>Vai trò</label>
-                <select class="form-control">
-                    <option>Admin</option>
-                    <option>Công chức</option>
-                    <option>Chấp hành viên</option>
-                    <option>Người dân</option>
-                </select>
-            </div>
-
-            <button class="btn btn-danger w-100">Lưu</button>
-
-        </form>
+        </div>
     </div>
 
-</div>
-</div>
-</div>
+    <!-- MODAL SỬA -->
+    <div class="modal fade" id="editModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5>Sửa tài khoản</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
 
-<!-- MODAL SỬA -->
-<div class="modal fade" id="editModal">
-<div class="modal-dialog">
-<div class="modal-content">
+                <div class="modal-body">
+                    <form onsubmit="updateUser(event)">
+                        <div class="mb-2">
+                            <label>Tên đăng nhập</label>
+                            <input type="text" id="user-name" class="form-control">
+                        </div>
 
-    <div class="modal-header bg-warning">
-        <h5>Sửa tài khoản</h5>
-        <button class="btn-close" data-bs-dismiss="modal"></button>
+                        <!-- <div class="mb-2">
+                            <label>Họ tên</label>
+                            <input type="text" class="form-control" value="Nguyễn Văn A">
+                        </div> -->
+
+                        <div class="mb-2">
+                            <label>Số điện thoại</label>
+                            <input type="text" id="phone-number" class="form-control">
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Vai trò</label>
+                            <select class="form-control">
+                                <option value="0">Người dân</option>
+                                <option value="1">Chấp hành viên</option>
+                                <option value="2">Công chức viên</option>
+                                <option value="3">Admin</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-warning w-100">Cập nhật</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="modal-body">
-        <form onsubmit="updateUser(event)">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-            <div class="mb-2">
-                <label>Tên đăng nhập</label>
-                <input type="text" class="form-control" value="user01">
-            </div>
+    <script>
+        async function signOut() {
+            try {
+                const res = await fetch("/dang-xuat", {
+                    method: "GET",
+                    credentials: "include",
+                    headers: { "Content-Type":"application/json" }
+                });
+                
+                const data = await res.json();
+                alert(data.message);
+                window.location.href = "/trang-chu";
+            } catch (error) {
+                console.error(error);
+                alert("Error signing out");
+            }
+        }
 
-            <div class="mb-2">
-                <label>Họ tên</label>
-                <input type="text" class="form-control" value="Nguyễn Văn A">
-            </div>
+        async function loadAccounts() {
+            try {
+                const res = await fetch("/tai-khoan/api", {
+                    method: "GET",
+                    credentials: "include",
+                    headers:{ "Content-Type":"application/json" }
+                })
+                const data = await res.json();
+                // alert(data.accounts.length + " accounts found.");
 
-            <div class="mb-2">
-                <label>Vai trò</label>
-                <select class="form-control">
-                    <option>Admin</option>
-                    <option selected>Người dân</option>
-                    <option>Công chức</option>
-                    <option>Chấp hành viên</option>
-                </select>
-            </div>
+                let html = "", role = "";
 
-            <button class="btn btn-warning w-100">Cập nhật</button>
+                data.accounts.forEach(account => {
+                    if(account.role === 0) { role = "Người dân"; }
+                    else if(account.role === 1) { role = "Chấp hành viên"; }
+                    else if(account.role === 2) { role = "Công chức viên"; }
+                    else if(account.role === 3) { role = "Admin"; }
+                    html += `
+                    <tr>
+                        <td>${account._id}</td>
+                        <td>${account.userName}</td>
+                        <td></td>
+                        <td>${role}</td>
+                        <td>
+                            <button class="btn btn-warning btn-sm" onclick="displayUser('${account._id}', '${account.userName}', '${account.phoneNumber}', '${account.role}')">Sửa</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteUser('${account._id}')">Xóa</button>
+                        </td>
+                    </tr>
+                    `;
+                });
 
-        </form>
-    </div>
+                document.querySelector("tbody").innerHTML = html;
+            } catch (error) {
+                console.error(error);
+                alert("Error finding accounts");
+            }
+        }
 
-</div>
-</div>
-</div>
+        async function addUser(e){
+            e.preventDefault();
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+            const data = {
+                userName: document.querySelector("#addModal input[type='user-name']").value,
+                phoneNumber: document.querySelector("#addModal input[type='phone-number'][maxlength='10']").value,
+                password: document.querySelector("#addModal input[type='password']").value,
+                role: document.querySelector("#addModal select").value
+            };
 
-<script>
-function loadUsers(){
-    fetch("/users")
-    .then(res=>res.json())
-    .then(data=>{
-        let html = "";
+            try {
+                const res = await fetch("/tai-khoan/api", {
+                    method:"POST",
+                    headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify(data)
+                })
 
-        data.forEach(u=>{
-            html += `
-            <tr>
-                <td>${u.id}</td>
-                <td>${u.username}</td>
-                <td>${u.fullname}</td>
-                <td>${u.role}</td>
-                <td>
-                    <button class="btn btn-warning btn-sm" onclick="editUser(${u.id}, '${u.fullname}', '${u.role}')">Sửa</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">Xóa</button>
-                </td>
-            </tr>
-            `;
-        });
+                const obj = await res.json();
+                alert(obj.message);
+                loadAccounts();
+            } catch(error) {
+                alert(error.message);
+            } 
+        }
 
-        document.querySelector("tbody").innerHTML = html;
-    });
-}
+        let id = null;
+        async function displayUser(_id, userName, phoneNumber, role) {
+            id = _id;
+            document.querySelector("#editModal input[id='user-name']").value = userName;
+            document.querySelector("#editModal input[id='phone-number']").value = phoneNumber;
+            document.querySelector("#editModal select").value = role;
 
-window.onload = loadUsers;
-</script>
+            await new bootstrap.Modal(document.getElementById('editModal')).show();
+        }
 
-<script>
-function addUser(e){
-    e.preventDefault();
+        async function updateUser(e){
+            e.preventDefault();
 
-    const data = {
-        username: document.querySelector("#addModal input[type='text']").value,
-        password: document.querySelector("#addModal input[type='password']").value,
-        fullname: document.querySelectorAll("#addModal input[type='text']")[1].value,
-        role: document.querySelector("#addModal select").value
-    };
+            const data = {
+                _id: id,
+                userName: document.querySelector("#editModal input[id='user-name']").value,
+                phoneNumber: document.querySelector("#editModal input[id='phone-number']").value,
+                role: document.querySelector("#editModal select").value
+            };
 
-    fetch("/users",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(data)
-    })
-    .then(res=>res.text())
-    .then(msg=>{
-        alert(msg);
-        loadUsers();
-    });
-}
-</script>
+            try {
+                const res = await fetch("/tai-khoan/api", {
+                    method: "PUT",
+                    headers: { "Content-Type":"application/json" },
+                    body: JSON.stringify(data)
+                });
+                const obj = await res.json();
+                alert(obj.message);
+                loadAccounts();
+            } catch(error) {
+                alert(error.message);
+            }
+        }
 
-<script>
-let currentId = null;
+        async function deleteUser(_id) {
+            if(confirm("Xóa tài khoản này?")) {
+                const data = { _id: _id }
+                const res = await fetch("/tai-khoan/api", {
+                    method:"DELETE",
+                    headers: { "Content-Type":"application/json" },
+                    body: JSON.stringify(data)
+                });
+                const obj = await res.json();
+                alert(obj.message);
+                loadAccounts();
+            }
+        }
 
-function editUser(id, fullname, role){
-    currentId = id;
-
-    document.querySelector("#editModal input[type='text']").value = fullname;
-    document.querySelector("#editModal select").value = role;
-
-    new bootstrap.Modal(document.getElementById('editModal')).show();
-}
-
-function updateUser(e){
-    e.preventDefault();
-
-    const data = {
-        fullname: document.querySelector("#editModal input[type='text']").value,
-        role: document.querySelector("#editModal select").value
-    };
-
-    fetch("/users/" + currentId,{
-        method:"PUT",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(data)
-    })
-    .then(res=>res.text())
-    .then(msg=>{
-        alert(msg);
-        loadUsers();
-    });
-}
-</script>
-
-<script>
-function deleteUser(id){
-    if(confirm("Xóa tài khoản này?")){
-        fetch("/users/" + id,{
-            method:"DELETE"
-        })
-        .then(res=>res.text())
-        .then(msg=>{
-            alert(msg);
-            loadUsers();
-        });
-    }
-}
-</script>
-
+        window.onload = loadAccounts();
+    </script>
 </body>
 </html>

@@ -56,7 +56,7 @@
         <span class="navbar-brand">CỔNG DỊCH VỤ NGƯỜI DÂN</span>
         <div class="ms-auto d-flex align-items-center gap-3">
             <span class="text-white">Xin chào, <strong id="tenTaiKhoan"></strong></span>
-            <button class="btn btn-outline-light" onclick="logout()">Đăng xuất</button>
+            <button class="btn btn-outline-light" onclick="signOut()">Đăng xuất</button>
         </div>
     </div>
 </nav>
@@ -296,13 +296,25 @@ try {
 
 if (!account || account.role !== CITIZEN_ROLE) {
     alert("Vui lòng đăng nhập bằng tài khoản người dân");
-    location = "/homepage";
+    location = "/trang-chu";
 }
 
-function logout() {
-    localStorage.removeItem("account");
-    location = "/homepage";
-}
+        async function signOut() {
+            try {
+                const res = await fetch("/dang-xuat", {
+                    method: "GET",
+                    credentials: "include",
+                    headers: { "Content-Type":"application/json" }
+                });
+                
+                const data = await res.json();
+                alert(data.message);
+                window.location.href = "/trang-chu";
+            } catch (error) {
+                console.error(error);
+                alert("Error signing out");
+            }
+        }
 
 const LOAI_HO_SO = [
     "Dân sự", "Kinh doanh thương mại", "Hình sự", "Lao động", "Trọng tải thương mại",
@@ -335,7 +347,7 @@ function formatDate(value) {
 
 /* ================== Thông tin người dân và hồ sơ ================== */
 function loadTraCuu() {
-    return fetch("/hoso/nguoi-dan?accountId=" + encodeURIComponent(account._id))
+    return fetch("/ban-an/nguoi-dan?accountId=" + encodeURIComponent(account._id))
         .then(res => res.json())
         .then(data => {
             if (!data.nguoidan) {
@@ -545,7 +557,7 @@ function openPhanHoi(id) {
     // Mở cửa sổ coi như đã đọc các câu trả lời
     if (demTraLoiMoi(currentHoSo) > 0) {
         const hs = currentHoSo;
-        fetch(`/hoso/${hs._id}/phan-hoi/da-xem`, {
+        fetch(`/ban-an/${hs._id}/phan-hoi/da-xem`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ accountId: account._id })
@@ -569,7 +581,7 @@ function sendPhanHoi(e) {
     const btn = document.getElementById("btnPhanHoi");
     btn.disabled = true;
 
-    fetch(`/hoso/${currentHoSo._id}/phan-hoi`, {
+    fetch(`/ban-an/${currentHoSo._id}/phan-hoi`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ accountId: account._id, noidung })
@@ -609,7 +621,7 @@ function sendHoSo(e){
     const btn = document.getElementById("btnGui");
     btn.disabled = true;
 
-    fetch("/hoso",{
+    fetch("/ban-an/api",{
         method:"POST",
         body: data
     })
@@ -663,7 +675,7 @@ function sendBoSung(e){
     const btn = document.getElementById("btnBoSung");
     btn.disabled = true;
 
-    fetch(`/hoso/${currentHoSo._id}/bo-sung`, {
+    fetch(`/ban-an/${currentHoSo._id}/bo-sung`, {
         method: "PUT",
         body: data
     })

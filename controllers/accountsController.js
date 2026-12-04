@@ -1,93 +1,113 @@
-const path = require("path")
+const path = require("path");
 const Account = require(path.join(__dirname, "..", "models", "Account"));
 const bcrypt = require("bcrypt");
 
-/* ================== Show form ================== */
-const getRegisterForm = async (req, res) => {
-   await res.status(200).sendFile(path.join(__dirname, "..", "views", "dangky.html"));
-}
+// Không bao giờ trả mật khẩu, OTP, token về trình duyệt
+const SAFE_FIELDS = "-password -otp -otpExpiry -otpAttempts -refreshToken";
+const PHONE_REGEX = /^0\d{9}$/;
 
-/* ================== Register ================== */
-const registerAccount = async (req, res) => {
-   const { username, password } = req.body;
-   if (!username || !password) {
-      return res.status(400).json({
-         code: 400,
-         message: "Username and password are required"
-      });
-   }
-
-   const duplicateAccount = await Account.findOne({ userName: username }).exec();
-   if (duplicateAccount) {
-      return res.status(409).json({
-         code: 409,
-         message: "This account already exist"});
-   }
-
+/* ================== Truy vấn tài khoản ================== */
+// Toàn bộ
+const getAllAccounts = async (req, res) => {
    try {
-      const hashedPassword = await bcrypt.hash(password, 10)
-
-      const newAccount = await Account.create({
-         "userName": username,
-         "password": hashedPassword
-      });
-
-      console.log(newAccount);
-      
-      res.status(201).json({
-         code: 201,
-         message: `Account ${username} register successfully!`
-      });
-   } catch (err) {
-      res.status(500).json({
-         code: 500,
-         message: err.message
-      });
+      const accounts = await Account.find().select(SAFE_FIELDS).sort({ createdAt: 1 }).exec();
+      return res.status(200).json({ accounts });
+   } catch(err) {
+      return res.status(500).json({ message: err.message });
    }
 };
 
+// Một
+const getAccount = async (req, res) => {
+   try {
+      const { userName } = req.query;
+      if(!userName) return res.status(400).json({ message: "Username is required." });
+      const match = await Account.findOne({ userName }).select(SAFE_FIELDS).exec();
+      if(!match) return res.status(404).json({ message: "Account not found." });
+      return res.status(200).json({ match });
+   } catch(err) {
+      return res.status(500).json({ message: err.message });
+   }
+};
 
-/* ================== Login ================== */
-const login = async (req, res) => {
-   // Validate request body
-   const { username, password } = req.body;
-   if (!username || !password) {
-      return res.status(400).json({
-         code: 400,
-         message: "Username and password are required"
-      });
+/* ================== Tạo tài khoản ================== */
+const createAccount = async (req, res) => {
+   const { userName, phoneNumber, password, fullname, role } = req.body;
+   if(!userName || !phoneNumber || !password) {
+      return res.status(400).json({ message: "Username, phone number, and password are required." });
+   }
+   if(!PHONE_REGEX.test(phoneNumber)) {
+      return res.status(400).json({ message: "Phone number must be 10 digits and start with 0." });
    }
 
    try {
-      // Find the account by username
-      const account = await Account.findOne({ userName: username }).exec();
-      if (!account) {
-         return res.status(404).json({ message: "Account not found" });
-      }
+      const duplicate = await Account.findOne({ userName }).exec();
+      if(duplicate) return res.status(409).json({ message: "This account already exist." });
 
-      // Compare the provided password with the hashed password
-      const isMatch = await bcrypt.compare(password, account.password);
-      if (!isMatch) {
-         return res.status(401).json({ message: "Invalid password" });
-      }
+      const phoneUsed = await Account.findOne({ phoneNumber }).exec();
+      if(phoneUsed) return res.status(409).json({ message: "This phone number is already used." });
 
-      res.status(200).json({
-         message: "Login successful",
-         role: account.role,
-         account: {
-            _id: account._id,
-            userName: account.userName,
-            fullname: account.fullname || account.userName,
-            role: account.role
-         }
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const newAccount = await Account.create({
+         userName,
+         phoneNumber,
+         password: hashedPassword,
+         fullname: fullname || "",
+         role: Number(role) || 0
       });
-   } catch (error) {
-      res.status(500).json({ message: error.message });
+
+      return res.status(201).json({
+         message: `Account ${userName} registered successfully!`,
+         account: { _id: newAccount._id, userName: newAccount.userName }
+      });
+   } catch(err) {
+      return res.status(500).json({ message: err.message });
+   }
+};
+
+/* ================== Cập nhật tài khoản ================== */
+const updateAccount = async (req, res) => {
+   const { id } = req.params;
+   const { fullname, phoneNumber, role, password } = req.body;
+
+   try {
+      const account = await Account.findById(id).exec();
+      if(!account) return res.status(404).json({ message: "Account not found." });
+
+      if(phoneNumber !== undefined && phoneNumber !== account.phoneNumber) {
+         if(!PHONE_REGEX.test(phoneNumber)) {
+            return res.status(400).json({ message: "Phone number must be 10 digits and start with 0." });
+         }
+         const phoneUsed = await Account.findOne({ phoneNumber }).exec();
+         if(phoneUsed) return res.status(409).json({ message: "This phone number is already used." });
+         account.phoneNumber = phoneNumber;
+      }
+      if(fullname !== undefined) account.fullname = fullname;
+      if(role !== undefined) account.role = Number(role);
+      if(password) account.password = await bcrypt.hash(password, 10);
+
+      await account.save();
+      return res.status(200).json({ message: "Account updated successfully!" });
+   } catch(err) {
+      return res.status(500).json({ message: err.message });
+   }
+};
+
+/* ================== Xóa tài khoản ================== */
+const deleteAccount = async (req, res) => {
+   try {
+      const deleted = await Account.findByIdAndDelete(req.params.id).exec();
+      if(!deleted) return res.status(404).json({ message: "Account not found." });
+      return res.status(200).json({ message: "Account deleted successfully!" });
+   } catch(err) {
+      return res.status(500).json({ message: err.message });
    }
 };
 
 module.exports = {
-   getRegisterForm,
-   registerAccount,
-   login
+   getAllAccounts,
+   getAccount,
+   createAccount,
+   updateAccount,
+   deleteAccount
 };

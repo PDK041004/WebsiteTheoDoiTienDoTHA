@@ -4,8 +4,12 @@ const path = require("path");
 const hosoController = require(path.join(__dirname, "..", "..", "controllers", "hosoController.js"));
 const { uploadBanAn } = require(path.join(__dirname, "..", "..", "configs", "upload.js"));
 
+router.get("/", async (req, res) => {
+   await res.status(200).sendFile(path.join(__dirname, "..", "..", "views", "nguoidan.html"));
+});
+
 // Danh sách hồ sơ / người dân gửi hồ sơ kèm bản án
-router.route("/")
+router.route("/api")
    .get(hosoController.getAllHoSo)
    .post(uploadBanAn, hosoController.createHoSo);
 
