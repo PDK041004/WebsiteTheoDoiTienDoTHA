@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Quản lý tài khoản</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<nav class="navbar navbar-dark bg-danger">
+    <div class="container">
+        <span class="navbar-brand">QUẢN TRỊ HỆ THỐNG</span>
+        <div class="ms-auto">
+                       <a class="btn btn-outline-light me-2" href="/bao-cao">Báo cáo hồ sơ</a>
+                        <a class="btn btn-outline-light me-2" href="/doanh-thu">Báo cáo doanh thu</a>
+          <button class="btn btn-outline-light" onclick="signOut()">Đăng xuất</button>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+
+    <!-- YÊU CẦU CẤP TÀI KHOẢN CỦA NGƯỜI DÂN -->
+    <div class="d-flex align-items-center mb-2">
+        <h4 class="mb-0">Yêu cầu cấp tài khoản
+            <span class="badge bg-danger" id="soChoDuyet" style="display:none"></span>
+        </h4>
+        <select id="locTrangThai" class="form-select form-select-sm ms-auto" style="width:auto" onchange="loadYeuCau()">
+            <option value="cho_duyet">Chờ duyệt</option>
+            <option value="da_cap">Đã cấp</option>
+            <option value="tu_choi">Đã từ chối</option>
+            <option value="tat_ca">Tất cả</option>
+        </select>
+    </div>
+
+    <table class="table table-bordered table-sm mb-5">
+        <thead class="table-warning">
+            <tr>
+                <th>STT</th>
+                <th>Họ tên</th>
+                <th>Số điện thoại</th>
+                <th>CCCD</th>
+                <th>Ngày sinh</th>
+                <th>Địa chỉ</th>
+                <th>Ngày gửi</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody id="yeuCauBody"></tbody>
+    </table>
+
+    <h4>Quản lý tài khoản & phân quyền</h4>
+
+    <button class="btn btn-danger mb-3" data-bs-toggle="modal" data-bs-target="#addModal">
+        + Thêm tài khoản
+    </button>
+
+    <table class="table table-bordered">
+        <thead class="table-danger">
+            <tr>
+                <th>STT</th>
+                <th>Tên đăng nhập</th>
+                <th>Họ tên</th>
+                <th>Số điện thoại</th>
+                <th>Vai trò</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody id="accountBody"></tbody>
+    </table>
+
+</div>
+
+<!-- MODAL THÊM -->
+<div class="modal fade" id="addModal">
+<div class="modal-dialog">
+<div class="modal-content">
+
+    <div class="modal-header bg-danger text-white">
+        <h5>Thêm tài khoản</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+
+    <div class="modal-body">
+        <form id="addForm" onsubmit="addUser(event)">
+
+            <div class="mb-2">
+                <label>Tên đăng nhập</label>
+                <input type="text" id="addUserName" class="form-control" required>
+            </div>
+
+            <div class="mb-2">
+                <label>Họ tên</label>
+                <input type="text" id="addFullname" class="form-control">
+            </div>
+
+            <div class="mb-2">
+                <label>Số điện thoại</label>
+                <input type="text" id="addPhone" maxlength="10" class="form-control" required>
+            </div>
+
+            <div class="mb-2">
+                <label>Mật khẩu</label>
+                <input type="password" id="addPassword" class="form-control" required>
+            </div>
+
+            <div class="mb-2">
+                <label>Vai trò</label>
+                <select id="addRole" class="form-control">
+                    <option value="0">Người dân</option>
+                    <option value="1">Chấp hành viên</option>
+                    <option value="2">Công chức</option>
+                    <option value="3">Admin</option>
+                </select>
+            </div>
+
+            <button class="btn btn-danger w-100">Lưu</button>
+
+        </form>
+    </div>
+
+</div>
+</div>
+</div>
+
+<!-- MODAL SỬA -->
+<div class="modal fade" id="editModal">
+<div class="modal-dialog">
+<div class="modal-content">
+
+    <div class="modal-header bg-warning">
+        <h5>Sửa tài khoản</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+
+    <div class="modal-body">
+        <form onsubmit="updateUser(event)">
+
+            <div class="mb-2">
+                <label>Tên đăng nhập</label>
+                <input type="text" id="editUsername" class="form-control" readonly>
+            </div>
+
+            <div class="mb-2">
+                <label>Họ tên</label>
+                <input type="text" id="editFullname" class="form-control">
+            </div>
+
+            <div class="mb-2">
+                <label>Số điện thoại</label>
+                <input type="text" id="editPhone" maxlength="10" class="form-control">
+            </div>
+
+            <div class="mb-2">
+                <label>Mật khẩu mới (để trống nếu không đổi)</label>
+                <input type="password" id="editPassword" class="form-control">
+                <div class="form-text">Nếu đặt lại, người dùng sẽ phải đổi mật khẩu ở lần đăng nhập tới.</div>
+            </div>
+
+            <div class="mb-2">
+                <label>Vai trò</label>
+                <select id="editRole" class="form-control">
+                    <option value="0">Người dân</option>
+                    <option value="1">Chấp hành viên</option>
+                    <option value="2">Công chức</option>
+                    <option value="3">Admin</option>
+                </select>
+            </div>
+
+            <button class="btn btn-warning w-100">Cập nhật</button>
+
+        </form>
+    </div>
+
+</div>
+</div>
+</div>
+
+<!-- MODAL DUYỆT YÊU CẦU -->
+<div class="modal fade" id="duyetModal">
+<div class="modal-dialog">
+<div class="modal-content">
+
+    <div class="modal-header bg-success text-white">
+        <h5>Cấp tài khoản cho người dân</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+
+    <div class="modal-body">
+        <form id="duyetForm" onsubmit="duyetYeuCau(event)">
+            <div class="mb-2 small text-muted" id="duyetThongTin"></div>
+
+            <div class="mb-2">
+                <label>Tên đăng nhập</label>
+                <input type="text" id="duyetUserName" class="form-control" required>
+                <div class="form-text">4-30 ký tự: chữ không dấu, số, dấu _ hoặc dấu chấm.</div>
+            </div>
+
+            <div class="mb-2">
+                <label>Mật khẩu</label>
+                <div class="input-group">
+                    <input type="text" id="duyetPassword" class="form-control" placeholder="Để trống để hệ thống tự tạo">
+                    <button type="button" class="btn btn-outline-secondary" onclick="taoMatKhau()">Tạo ngẫu nhiên</button>
+                </div>
+            </div>
+
+            <button class="btn btn-success w-100">Cấp tài khoản & gửi SMS</button>
+        </form>
+
+        <!-- Hiện sau khi cấp xong, để admin báo thủ công nếu SMS lỗi -->
+        <div id="duyetKetQua" class="alert alert-success mt-3" style="display:none"></div>
+    </div>
+
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/doimatkhau.js"></script>
+
+<script>
+const ROLE_NAMES = { 0: "Người dân", 1: "Chấp hành viên", 2: "Công chức", 3: "Admin" };
+const ROLE_BADGES = { 0: "bg-primary", 1: "bg-success", 2: "bg-info text-dark", 3: "bg-danger" };
+
+let accountsList = [];
+let currentId = null;
+
+// Chống chèn mã HTML từ dữ liệu người dùng
+function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+    ));
+}
+
+async function signOut() {
+    try {
+        const res = await fetch("/dang-xuat", {
+            method: "GET",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" }
+        });
+        const data = await res.json();
+        alert(data.message);
+        window.location.href = "/trang-chu";
+    } catch (error) {
+        console.error(error);
+        alert("Error signing out");
+    }
+}
+
+async function loadAccounts() {
+    try {
+        const res = await fetch("/tai-khoan/api", { credentials: "include" });
+        const data = await res.json();
+        if (!res.ok) { alert(data.message || "Không tải được danh sách"); return; }
+
+        accountsList = data.accounts;
+
+        // Mỗi dòng có đúng 6 ô, khớp với 6 cột tiêu đề
+        document.getElementById("accountBody").innerHTML = accountsList.map((a, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td>${esc(a.userName)}</td>
+                <td>${esc(a.fullname)}</td>
+                <td>${esc(a.phoneNumber)}</td>
+                <td><span class="badge ${ROLE_BADGES[a.role] || "bg-secondary"}">${esc(ROLE_NAMES[a.role] ?? "Người dân")}</span></td>
+                <td>
+                    <button class="btn btn-warning btn-sm" onclick="editUser(${i})">Sửa</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteUser(${i})">Xóa</button>
+                </td>
+            </tr>
+        `).join("");
+    } catch (error) {
+        console.error(error);
+        alert("Error finding accounts");
+    }
+}
+
+async function addUser(e) {
+    e.preventDefault();
+
+    const data = {
+        userName: document.getElementById("addUserName").value.trim(),
+        fullname: document.getElementById("addFullname").value.trim(),
+        phoneNumber: document.getElementById("addPhone").value.trim(),
+        password: document.getElementById("addPassword").value,
+        role: Number(document.getElementById("addRole").value)
+    };
+
+    try {
+        const res = await fetch("/tai-khoan/api", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
+        const obj = await res.json();
+        alert(obj.message);
+        if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById("addModal")).hide();
+            document.getElementById("addForm").reset();
+            loadAccounts();
+        }
+    } catch (error) {
+        console.error(error);
+        alert("Error creating account");
+    }
+}
+
+function editUser(index) {
+    const u = accountsList[index];
+    currentId = u._id;
+
+    document.getElementById("editUsername").value = u.userName;
+    document.getElementById("editFullname").value = u.fullname || "";
+    document.getElementById("editPhone").value = u.phoneNumber || "";
+    document.getElementById("editPassword").value = "";
+    document.getElementById("editRole").value = u.role;
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("editModal")).show();
+}
+
+async function updateUser(e) {
+    e.preventDefault();
+
+    const data = {
+        fullname: document.getElementById("editFullname").value.trim(),
+        phoneNumber: document.getElementById("editPhone").value.trim(),
+        role: Number(document.getElementById("editRole").value)
+    };
+    const newPassword = document.getElementById("editPassword").value;
+    if (newPassword) data.password = newPassword;
+
+    try {
+        const res = await fetch("/tai-khoan/api/" + currentId, {
+            method: "PUT",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
+        const obj = await res.json();
+        alert(obj.message);
+        if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById("editModal")).hide();
+            loadAccounts();
+        }
+    } catch (error) {
+        console.error(error);
+        alert("Error updating account");
+    }
+}
+
+async function deleteUser(index) {
+    const u = accountsList[index];
+    if (!confirm("Xóa tài khoản " + u.userName + "?")) return;
+
+    try {
+        const res = await fetch("/tai-khoan/api/" + u._id, {
+            method: "DELETE",
+            credentials: "include"
+        });
+        const obj = await res.json();
+        alert(obj.message);
+        if (res.ok) loadAccounts();
+    } catch (error) {
+        console.error(error);
+        alert("Error deleting account");
+    }
+}
+
+/* ================== Yêu cầu cấp tài khoản ================== */
+const TRANG_THAI = {
+    cho_duyet: '<span class="badge bg-warning text-dark">Chờ duyệt</span>',
+    da_cap: '<span class="badge bg-success">Đã cấp</span>',
+    tu_choi: '<span class="badge bg-secondary">Từ chối</span>'
+};
+let yeuCauList = [];
+let currentYeuCau = null;
+
+const fmtNgay = d => d ? new Date(d).toLocaleDateString("vi-VN") : "";
+
+// Gợi ý tên đăng nhập: tên không dấu + 4 số cuối điện thoại (vd: nguyenvana1234)
+function goiYUserName(fullname, phone) {
+    const ten = String(fullname || "")
+        .normalize("NFD").replace(/[̀-ͯ]/g, "")
+        .replace(/đ/g, "d").replace(/Đ/g, "D")
+        .toLowerCase().replace(/[^a-z0-9]/g, "");
+    return (ten.slice(0, 24) || "nguoidan") + String(phone || "").slice(-4);
+}
+
+function taoMatKhau() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    const buf = crypto.getRandomValues(new Uint32Array(8));
+    document.getElementById("duyetPassword").value = Array.from(buf, n => chars[n % chars.length]).join("");
+}
+
+async function loadYeuCau() {
+    try {
+        const trangthai = document.getElementById("locTrangThai").value;
+        const res = await fetch("/tai-khoan/api/yeu-cau?trangthai=" + trangthai, { credentials: "include" });
+        const data = await res.json();
+        if (!res.ok) { alert(data.message || "Không tải được yêu cầu"); return; }
+
+        yeuCauList = data.yeuCau;
+        const badge = document.getElementById("soChoDuyet");
+        badge.textContent = data.soChoDuyet;
+        badge.style.display = data.soChoDuyet ? "inline-block" : "none";
+
+        document.getElementById("yeuCauBody").innerHTML = yeuCauList.length
+            ? yeuCauList.map((y, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${esc(y.fullname)}</td>
+                    <td>${esc(y.phoneNumber)}</td>
+                    <td>${esc(y.cccd)}</td>
+                    <td>${fmtNgay(y.ngaysinh)}</td>
+                    <td>${esc(y.diachi)}</td>
+                    <td>${fmtNgay(y.createdAt)}</td>
+                    <td>${TRANG_THAI[y.trangthai] || esc(y.trangthai)}
+                        ${y.trangthai === "da_cap" && y.account ? `<div class="small">TK: ${esc(y.account.userName)}</div>` : ""}
+                        ${y.trangthai === "tu_choi" ? `<div class="small text-muted">${esc(y.lydo)}</div>` : ""}
+                    </td>
+                    <td>
+                        ${y.trangthai === "cho_duyet" ? `
+                            <button class="btn btn-success btn-sm" onclick="moDuyet(${i})">Cấp TK</button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="tuChoi(${i})">Từ chối</button>` : ""}
+                    </td>
+                </tr>`).join("")
+            : `<tr><td colspan="9" class="text-center text-muted">Không có yêu cầu nào</td></tr>`;
+    } catch (error) {
+        console.error(error);
+        alert("Lỗi tải yêu cầu cấp tài khoản");
+    }
+}
+
+function moDuyet(index) {
+    currentYeuCau = yeuCauList[index];
+    document.getElementById("duyetForm").reset();
+    document.getElementById("duyetForm").style.display = "block";
+    document.getElementById("duyetKetQua").style.display = "none";
+    document.getElementById("duyetThongTin").innerHTML =
+        `${esc(currentYeuCau.fullname)} — SĐT ${esc(currentYeuCau.phoneNumber)} — CCCD ${esc(currentYeuCau.cccd)}`;
+    document.getElementById("duyetUserName").value = goiYUserName(currentYeuCau.fullname, currentYeuCau.phoneNumber);
+    taoMatKhau();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("duyetModal")).show();
+}
+
+async function duyetYeuCau(e) {
+    e.preventDefault();
+    try {
+        const res = await fetch(`/tai-khoan/api/yeu-cau/${currentYeuCau._id}/duyet`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                userName: document.getElementById("duyetUserName").value.trim(),
+                password: document.getElementById("duyetPassword").value
+            })
+        });
+        const obj = await res.json();
+        if (!res.ok) { alert(obj.message); return; }
+
+        // Giữ modal mở để admin thấy thông tin đã cấp
+        document.getElementById("duyetForm").style.display = "none";
+        const kq = document.getElementById("duyetKetQua");
+        kq.innerHTML = `${esc(obj.message)}<hr>
+            Tên đăng nhập: <b>${esc(obj.userName)}</b><br>
+            Mật khẩu: <b>${esc(obj.password)}</b><br>
+            SĐT nhận: ${esc(obj.phoneNumber)}`;
+        kq.style.display = "block";
+
+        loadYeuCau();
+        loadAccounts();
+    } catch (error) {
+        console.error(error);
+        alert("Lỗi cấp tài khoản");
+    }
+}
+
+async function tuChoi(index) {
+    const y = yeuCauList[index];
+    const lydo = prompt(`Lý do từ chối yêu cầu của ${y.fullname}? (sẽ gửi SMS cho người dân)`);
+    if (lydo === null) return;
+    if (!lydo.trim()) { alert("Vui lòng nhập lý do"); return; }
+
+    try {
+        const res = await fetch(`/tai-khoan/api/yeu-cau/${y._id}/tu-choi`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lydo: lydo.trim() })
+        });
+        const obj = await res.json();
+        alert(obj.message);
+        if (res.ok) loadYeuCau();
+    } catch (error) {
+        console.error(error);
+        alert("Lỗi từ chối yêu cầu");
+    }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+    loadYeuCau();
+    loadAccounts();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "name": "thads",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon server.js",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.6",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.11.1",
+    "multer": "^2.5.0",
+    "otp-generator": "^4.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^1.14.10"
+  },
+  "allowScripts": {
+    "cors@2.8.6": true,
+    "express@5.2.1": true,
+    "dotenv@18.0.6": true,
+    "mongoose@9.11.1": true,
+    "bcrypt@6.0.0": true,
+    "nodemon@1.19.4": true,
+    "cookie-parser@1.4.7": true,
+    "jsonwebtoken@9.0.3": true,
+    "otp-generator@4.0.1": true
+  }
+}

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng ký cấp tài khoản</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card">
+                <div class="card-header bg-danger text-white text-center">
+                    <h4>Đăng ký cấp tài khoản</h4>
+                </div>
+
+                <div class="card-body">
+                    <div class="alert alert-info small">
+                        Điền thông tin cá nhân và xác thực số điện thoại bằng mã OTP.
+                        Sau khi cán bộ duyệt, <b>tên đăng nhập và mật khẩu</b> sẽ được gửi tới số điện thoại của bạn qua SMS.
+                    </div>
+                    <form onsubmit="sendOTP(event)">
+
+                        <div class="mb-2">
+                            <label>Họ và tên</label>
+                            <input type="text" id="fullname" class="form-control" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Số điện thoại</label>
+                            <input type="text" id="phoneNumber" class="form-control" maxlength="10" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label>CCCD</label>
+                            <input type="text" id="cccd" class="form-control" maxlength="12" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Địa chỉ</label>
+                            <input type="text" id="diachi" class="form-control" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Ngày sinh (đủ 18 tuổi trở lên)</label>
+                            <input type="date" id="ngaysinh" class="form-control" required>
+                        </div>
+
+                        <button class="btn btn-danger w-100 mt-3">Gửi yêu cầu</button>
+                    </form>
+
+                    <!-- Ô OTP nằm ngoài form để nhấn Enter không gửi lại form -->
+                    <div class="mt-3" id="otpBox" style="display:none">
+                        <label>Mã OTP (gửi qua SMS)</label>
+                        <input type="text" id="otp" class="form-control" maxlength="6"
+                               onkeydown="if(event.key === 'Enter') verifyOTP()">
+                        <button type="button" class="btn btn-danger w-100 mt-2" onclick="verifyOTP()">Xác nhận gửi yêu cầu</button>
+                        <div class="form-text">Mã hết hạn sau 5 phút. Muốn nhận mã mới, bấm "Gửi yêu cầu" lần nữa.</div>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <a href="/trang-chu">← Quay lại trang chủ</a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let requestId = "";   // mã yêu cầu server trả về khi gửi OTP, dùng lại khi xác nhận
+
+// Ô ngày sinh chỉ cho chọn người đủ 18 tuổi (server vẫn kiểm tra lại)
+(function () {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - 18);
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    $("ngaysinh").max = `${d.getFullYear()}-${mm}-${dd}`;
+})();
+
+async function sendOTP(e) {
+    e.preventDefault();
+
+    const data = {
+        fullname: $("fullname").value,
+        phoneNumber: $("phoneNumber").value,
+        cccd: $("cccd").value,
+        diachi: $("diachi").value,
+        ngaysinh: $("ngaysinh").value
+    };
+
+    try {
+        const res = await fetch("/tai-khoan/dang-ky/gui-otp", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
+        const obj = await res.json();
+        alert(obj.message);
+
+        if (!res.ok || !obj.requireOTP) return;
+
+        requestId = obj.requestId;
+        $("otpBox").style.display = "block";
+        $("otp").value = "";
+        $("otp").focus();
+    } catch (err) {
+        console.error(err);
+        alert("Lỗi kết nối tới máy chủ");
+    }
+}
+
+async function verifyOTP() {
+    try {
+        const res = await fetch("/tai-khoan/dang-ky/xac-nhan", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ requestId, otp: $("otp").value })
+        });
+        const obj = await res.json();
+        alert(obj.message);
+
+        if (res.ok) location = "/trang-chu";
+    } catch (err) {
+        console.error(err);
+        alert("Lỗi kết nối tới máy chủ");
+    }
+}
+</script>
+
+</body>
+</html>

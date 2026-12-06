@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Công Chức</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+.sidebar {
+    height: 100vh;
+    background: #343a40;
+    color: white;
+}
+.sidebar a {
+    color: white;
+    display: block;
+    padding: 10px;
+    text-decoration: none;
+}
+.sidebar a:hover {
+    background: #dc3545;
+}
+</style>
+</head>
+
+<body>
+<div class="container-fluid">
+<div class="row">
+
+    <!-- SIDEBAR -->
+    <div class="col-md-2 sidebar">
+        <h5 class="text-center mt-3">MENU</h5>
+        <a href="#" onclick="showSection('phongban')">Quản lý phòng ban</a>
+        <a href="#" onclick="showSection('phancong')">Phân công xử lý</a>
+        <a href="#" onclick="showSection('xacnhan')">Xác nhận hồ sơ</a>
+        <a href="#" onclick="showSection('baocao')">Báo cáo</a>
+        <a href="#" onclick="showSection('thongke')">Thống kê</a>
+        <a href="#" onclick="showSection('doanhthu')">Doanh thu</a>
+        <a href="#" onclick="showSection('anphi')">Bảng án phí</a>
+        <a href="#" onclick="logout()">Đăng xuất</a>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="col-md-10">
+
+        <div class="bg-danger text-white p-3">
+            <h4>Hệ thống quản lý thi hành án dân sự</h4>
+        </div>
+
+        <div class="p-4">
+
+            <!-- QUẢN LÝ PHÒNG BAN -->
+            <div id="phongban" class="section">
+                <div class="card">
+                    <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                        <span>Quản lý phòng ban</span>
+                        <button class="btn btn-light btn-sm" onclick="openPhongBanForm()">+ Thêm phòng ban</button>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Tên phòng ban</th>
+                                    <th>Trưởng phòng</th>
+                                    <th>Mô tả</th>
+                                    <th>Nhân viên</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="phongbanTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHÂN CÔNG -->
+            <div id="phancong" class="section" style="display:none">
+                <div class="card mb-3">
+                    <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                        <span>Hồ sơ đã xác nhận, chờ phân công</span>
+                        <button class="btn btn-light btn-sm" onclick="loadPhanCong()">Tải lại</button>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="checkAll" onchange="toggleAll(this)"></th>
+                                    <th>Mã</th>
+                                    <th>Người dân</th>
+                                    <th>Loại hồ sơ</th>
+                                    <th>Ngày gửi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hosoTable"></tbody>
+                        </table>
+
+                        <p>Đã chọn: <strong id="selectedCount">0</strong> hồ sơ</p>
+                        <button class="btn btn-primary" onclick="showAssign()">Phân công</button>
+                    </div>
+                </div>
+
+                <!-- KHU VỰC PHÂN CÔNG RIÊNG -->
+                <div id="assignBox" style="display:none">
+                    <div class="card">
+                        <div class="card-header bg-success text-white">Chọn chấp hành viên</div>
+                        <div class="card-body">
+
+                            <div class="row">
+                                <div class="col-md-5 mb-3">
+                                    <label for="phongbanFilter">Phòng ban</label>
+                                    <select id="phongbanFilter" class="form-select" onchange="renderOfficerOptions()">
+                                        <option value="">-- Tất cả phòng ban --</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-7 mb-3">
+                                    <label for="officerSelect">Chấp hành viên</label>
+                                    <select id="officerSelect" class="form-select" onchange="showOfficerInfo(this)">
+                                        <option value="">-- Chọn --</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- THÔNG TIN CHẤP HÀNH VIÊN -->
+                            <div id="officerInfo" class="border p-3" style="display:none">
+                                <p><strong>Tên:</strong> <span id="name"></span></p>
+                                <p><strong>SĐT:</strong> <span id="phone"></span></p>
+                                <p><strong>Chức vụ:</strong> Chấp hành viên</p>
+                                <p><strong>Phòng ban:</strong> <span id="officerPhongBan"></span></p>
+                                <p class="mb-1"><strong>Đang xử lý:</strong> <span id="workload"></span></p>
+                                <div class="progress mb-2">
+                                    <div id="workloadBar" class="progress-bar" style="width:0%"></div>
+                                </div>
+                                <p id="workloadWarning" class="text-danger mb-0" style="display:none"></p>
+                            </div>
+
+                            <button id="assignBtn" class="btn btn-success mt-3" onclick="assignHoSo()">Xác nhận phân công</button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- XÁC NHẬN -->
+            <div id="xacnhan" class="section" style="display:none">
+                <div class="card">
+                    <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                        <span>Hồ sơ chờ xác nhận</span>
+                        <button class="btn btn-light btn-sm" onclick="loadPendingHoSo()">Tải lại</button>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Người dân</th>
+                                    <th>Loại hồ sơ</th>
+                                    <th>Bản án</th>
+                                    <th>Ngày gửi / bổ sung</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BÁO CÁO -->
+            <div id="baocao" class="section" style="display:none">
+                <div class="card">
+                    <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                        <span>Báo cáo tiến độ hồ sơ đã phân công</span>
+                        <button class="btn btn-light btn-sm" onclick="loadBaoCao()">Tải lại</button>
+                    </div>
+                    <div class="card-body">
+                        <form class="row g-2 mb-3" onsubmit="event.preventDefault(); loadBaoCao()">
+                            <div class="col-md-3">
+                                <label for="bcPhongban">Phòng ban</label>
+                                <select id="bcPhongban" class="form-select">
+                                    <option value="">-- Tất cả phòng ban --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="bcChv">Tên chấp hành viên</label>
+                                <input type="text" id="bcChv" class="form-control" placeholder="Nhập họ tên hoặc tài khoản">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="bcSongay">Phân công trong</label>
+                                <select id="bcSongay" class="form-select" onchange="loadBaoCao()">
+                                    <option value="">-- Mọi thời gian --</option>
+                                    <option value="7">7 ngày qua</option>
+                                    <option value="14">14 ngày qua</option>
+                                    <option value="30">30 ngày qua</option>
+                                    <option value="60">60 ngày qua</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="bcTrangthai">Trạng thái</label>
+                                <select id="bcTrangthai" class="form-select">
+                                    <option value="">-- Tất cả --</option>
+                                    <option>Đã phân công</option>
+                                    <option>Đang xử lý</option>
+                                    <option>Tạm dừng</option>
+                                    <option>Hoàn thành</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button class="btn btn-danger w-100">Tra cứu</button>
+                            </div>
+                        </form>
+
+                        <div class="row g-2 mb-3 text-center" id="bcThongke"></div>
+
+                        <table class="table table-bordered table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Người dân</th>
+                                    <th>Loại hồ sơ</th>
+                                    <th>Chấp hành viên</th>
+                                    <th>Phòng ban</th>
+                                    <th>Trạng thái</th>
+                                    <th>Giai đoạn</th>
+                                    <th>Ngày phân công</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bcTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- THỐNG KÊ -->
+            <div id="thongke" class="section" style="display:none">
+                <div class="card">
+                    <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                        <span>Thống kê bản án theo tháng</span>
+                        <form class="d-flex gap-2" onsubmit="event.preventDefault(); loadThongKe()">
+                            <input type="month" id="tkThang" class="form-control form-control-sm" required>
+                            <button class="btn btn-light btn-sm text-nowrap">Xem</button>
+                        </form>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-2 mb-4 text-center" id="tkTong"></div>
+
+                        <h6>Bản án hoàn thành trong tháng và giá trị thành tiền</h6>
+                        <table class="table table-bordered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Người dân</th>
+                                    <th>Loại hồ sơ</th>
+                                    <th>Chấp hành viên</th>
+                                    <th>Ngày hoàn thành</th>
+                                    <th>Phiếu thu</th>
+                                    <th class="text-end">Án phí</th>
+                                    <th class="text-end">Tiền thi hành án</th>
+                                    <th class="text-end">Tổng giá trị</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tkHoanThanh"></tbody>
+                            <tfoot id="tkHoanThanhTong" class="fw-bold"></tfoot>
+                        </table>
+
+                        <h6 class="mt-4">Bản án treo (chưa hoàn thành tính đến cuối tháng)</h6>
+                        <table class="table table-bordered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Người dân</th>
+                                    <th>Chấp hành viên</th>
+                                    <th>Phòng ban</th>
+                                    <th>Ngày phân công</th>
+                                    <th>Số ngày treo</th>
+                                    <th>Trạng thái hiện tại</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tkTreo"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOANH THU -->
+            <div id="doanhthu" class="section" style="display:none">
+                <div class="card mb-3">
+                    <div class="card-header bg-danger text-white">Doanh thu theo khoảng thời gian</div>
+                    <div class="card-body">
+                        <form class="row g-2 align-items-end mb-3" onsubmit="event.preventDefault(); loadDoanhThu()">
+                            <div class="col-md-3">
+                                <label for="dtTu">Từ ngày</label>
+                                <input type="date" id="dtTu" class="form-control" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="dtDen">Đến ngày</label>
+                                <input type="date" id="dtDen" class="form-control" required>
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-danger w-100">Xem</button>
+                            </div>
+                            <div class="col-md-4 d-flex gap-1 flex-wrap">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="chonKhoang(7)">7 ngày</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="chonKhoang(14)">14 ngày</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="chonKhoang(30)">30 ngày</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="chonKhoang(60)">60 ngày</button>
+                            </div>
+                        </form>
+
+                        <div class="row g-2 mb-4 text-center" id="dtTong"></div>
+
+                        <h6>Doanh thu theo loại hồ sơ</h6>
+                        <table class="table table-bordered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Loại hồ sơ</th>
+                                    <th class="text-end">Số phiếu</th>
+                                    <th class="text-end">Án phí</th>
+                                    <th class="text-end">Tiền thi hành án</th>
+                                    <th class="text-end">Tổng thu</th>
+                                    <th style="width:20%">Tỷ trọng</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dtTheoLoai"></tbody>
+                        </table>
+
+                        <h6 class="mt-4">Danh sách phiếu thu</h6>
+                        <table class="table table-bordered table-sm align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Số phiếu</th>
+                                    <th>Ngày lập</th>
+                                    <th>Hồ sơ</th>
+                                    <th>Loại hồ sơ</th>
+                                    <th>Người nộp</th>
+                                    <th class="text-end">Án phí</th>
+                                    <th class="text-end">Tiền THA</th>
+                                    <th class="text-end">Tổng</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dtPhieuThu"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                        <span>Doanh thu từng tháng</span>
+                        <form class="d-flex gap-2" onsubmit="event.preventDefault(); loadDoanhThuThang()">
+                            <input type="number" id="dtNam" class="form-control form-control-sm" style="width:100px" min="2000" max="2100" required>
+                            <button class="btn btn-light btn-sm text-nowrap">Xem</button>
+                        </form>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Tháng</th>
+                                    <th class="text-end">Số phiếu</th>
+                                    <th class="text-end">Án phí</th>
+                                    <th class="text-end">Tiền thi hành án</th>
+                                    <th class="text-end">Tổng thu</th>
+                                    <th style="width:30%"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="dtThang"></tbody>
+                            <tfoot id="dtThangTong" class="fw-bold"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BẢNG ÁN PHÍ -->
+            <div id="anphi" class="section" style="display:none">
+                <div class="card">
+                    <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                        <span>Bảng án phí theo loại hồ sơ</span>
+                        <span>
+                            <button class="btn btn-outline-light btn-sm" onclick="taoAnPhiMau()">Thêm mức mẫu còn thiếu</button>
+                            <button class="btn btn-light btn-sm" onclick="openAnPhiForm()">+ Thêm án phí</button>
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted small">Án phí ở đây được điền sẵn khi lập phiếu thu, theo loại hồ sơ. Khi lập phiếu, công chức vẫn sửa được nếu bản án quy định khác.</p>
+                        <table class="table table-bordered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Loại hồ sơ</th>
+                                    <th class="text-end">Mức án phí</th>
+                                    <th>Ghi chú</th>
+                                    <th>Cập nhật</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="anphiTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+</div>
+
+
+<!-- MODAL THÊM / SỬA ÁN PHÍ -->
+<div class="modal fade" id="anphiModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" onsubmit="saveAnPhi(event)">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="apModalTitle">Thêm án phí</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label for="apLoaihoso">Loại hồ sơ</label>
+                    <input type="text" id="apLoaihoso" class="form-control" required list="apLoaiGoiY">
+                    <datalist id="apLoaiGoiY"></datalist>
+                </div>
+                <div class="mb-2">
+                    <label for="apMuc">Mức án phí (VNĐ)</label>
+                    <input type="number" id="apMuc" class="form-control" required min="0" step="1">
+                </div>
+                <div class="mb-2">
+                    <label for="apGhichu">Ghi chú</label>
+                    <input type="text" id="apGhichu" class="form-control" placeholder="VD: Căn cứ Nghị quyết ...">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button class="btn btn-danger">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL XEM HỒ SƠ / BẢN ÁN -->
+<div class="modal fade" id="hosoModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Hồ sơ <span id="mMahoso"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-5">
+                        <p><strong>Người yêu cầu:</strong> <span id="mTennguoi"></span></p>
+                        <p><strong>CCCD:</strong> <span id="mCccd"></span></p>
+                        <p><strong>Số điện thoại:</strong> <span id="mSdt"></span></p>
+                        <p><strong>Địa chỉ:</strong> <span id="mDiachi"></span></p>
+                        <p><strong>Loại hồ sơ:</strong> <span id="mLoaihoso"></span></p>
+                        <p><strong>Nội dung yêu cầu:</strong></p>
+                        <p id="mNoidung" class="border rounded p-2 bg-light" style="white-space:pre-wrap"></p>
+
+                        <p class="mb-1"><strong>Bản án đã gửi:</strong></p>
+                        <ul id="mFiles" class="list-group mb-3"></ul>
+
+                        <p class="mb-1"><strong>Lịch sử:</strong></p>
+                        <ul id="mLichsu" class="list-group list-group-flush small"></ul>
+                    </div>
+                    <div class="col-md-7">
+                        <div id="mPreview" class="border rounded bg-light d-flex align-items-center justify-content-center text-muted"
+                             style="height:60vh">Chọn một file bản án để xem</div>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <label for="mMahosoInput"><strong>Mã hồ sơ</strong> (bắt buộc khi xác nhận đủ điều kiện)</label>
+                    <input type="text" id="mMahosoInput" class="form-control" maxlength="50"
+                           placeholder="VD: 125/QĐ-CCTHADS" pattern="[\p{L}\d\/._\-]{1,50}"
+                           title="Chỉ gồm chữ, số và các ký tự / . _ - (không có dấu cách)">
+                </div>
+
+                <div class="mt-3">
+                    <label for="mPhanhoi"><strong>Nội dung bản án còn thiếu</strong> (bắt buộc khi yêu cầu bổ sung)</label>
+                    <textarea id="mPhanhoi" class="form-control" rows="3"
+                              placeholder="VD: Thiếu trang 3 của bản án; thiếu dấu xác nhận bản án có hiệu lực pháp luật..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button id="btnBoSung" class="btn btn-warning" onclick="requestSupplement()">Yêu cầu bổ sung</button>
+                <button id="btnXacNhan" class="btn btn-success" onclick="confirmHoSo()">Xác nhận đủ điều kiện</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL THÊM / SỬA PHÒNG BAN -->
+<div class="modal fade" id="phongbanModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" onsubmit="savePhongBan(event)">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="pbModalTitle">Thêm phòng ban</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label for="pbMaphong">Mã phòng ban</label>
+                    <input type="text" id="pbMaphong" class="form-control" required placeholder="VD: PNV">
+                </div>
+                <div class="mb-2">
+                    <label for="pbTenphong">Tên phòng ban</label>
+                    <input type="text" id="pbTenphong" class="form-control" required placeholder="VD: Phòng Nghiệp vụ">
+                </div>
+                <div class="mb-2">
+                    <label for="pbMota">Mô tả</label>
+                    <textarea id="pbMota" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button class="btn btn-danger">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL NHÂN VIÊN PHÒNG BAN -->
+<div class="modal fade" id="memberModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Nhân viên - <span id="mbTenphong"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group mb-3">
+                    <select id="mbStaffSelect" class="form-select"></select>
+                    <button class="btn btn-success" onclick="addMember()">Thêm vào phòng</button>
+                </div>
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Họ tên</th>
+                            <th>Tài khoản</th>
+                            <th>Chức vụ</th>
+                            <th>SĐT</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="memberTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CHI TIẾT HỒ SƠ (BÁO CÁO) -->
+<div class="modal fade" id="bcModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Hồ sơ <span id="bcMahoso"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="bcStepper" class="d-flex flex-wrap gap-2 mb-3"></div>
+                <div class="row">
+                    <div class="col-md-5">
+                        <p><strong>Người yêu cầu:</strong> <span id="bcTennguoi"></span></p>
+                        <p><strong>CCCD:</strong> <span id="bcCccd"></span></p>
+                        <p><strong>Số điện thoại:</strong> <span id="bcSdt"></span></p>
+                        <p><strong>Địa chỉ:</strong> <span id="bcDiachi"></span></p>
+                        <p><strong>Loại hồ sơ:</strong> <span id="bcLoaihoso"></span></p>
+                        <p><strong>Chấp hành viên:</strong> <span id="bcOfficer"></span></p>
+                        <p><strong>Nội dung yêu cầu:</strong></p>
+                        <p id="bcNoidung" class="border rounded p-2 bg-light" style="white-space:pre-wrap"></p>
+                        <p class="mb-1"><strong>Nội dung xử lý của chấp hành viên:</strong></p>
+                        <p id="bcNoidungxuly" class="border rounded p-2 bg-light" style="white-space:pre-wrap"></p>
+                        <div id="bcCuongChe" class="alert alert-danger" style="display:none"></div>
+
+                        <p class="mb-1"><strong>Bản án:</strong></p>
+                        <ul id="bcFiles" class="list-group mb-3"></ul>
+
+                        <p class="mb-1"><strong>Lịch sử tiến độ:</strong></p>
+                        <ul id="bcLichsu" class="list-group list-group-flush small"></ul>
+                    </div>
+                    <div class="col-md-7">
+                        <div id="bcPreview" class="border rounded bg-light d-flex align-items-center justify-content-center text-muted"
+                             style="height:60vh">Chọn một file bản án để xem</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL LẬP PHIẾU THU -->
+<div class="modal fade" id="ptModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" onsubmit="savePhieuThu(event)">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Lập phiếu thu - <span id="ptMahoso"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label for="ptNguoinop">Người nộp</label>
+                    <input type="text" id="ptNguoinop" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                    <label for="ptAnphi">Án phí (VNĐ)</label>
+                    <input type="number" id="ptAnphi" class="form-control" required min="0" step="1" oninput="previewTongTien()">
+                    <small id="ptAnphiHint" class="text-muted"></small>
+                </div>
+                <div class="mb-2">
+                    <label for="ptTienTHA">Tiền thi hành án (VNĐ, nếu có)</label>
+                    <input type="number" id="ptTienTHA" class="form-control" min="0" step="1" placeholder="0" oninput="previewTongTien()">
+                </div>
+                <div class="mb-2">
+                    <label for="ptHinhthuc">Hình thức thu</label>
+                    <select id="ptHinhthuc" class="form-select">
+                        <option>Tiền mặt</option>
+                        <option>Chuyển khoản</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label for="ptNoidung">Nội dung thu</label>
+                    <input type="text" id="ptNoidung" class="form-control">
+                </div>
+                <div class="border rounded p-2 bg-light">
+                    <p class="mb-1"><strong>Giá trị bằng tiền của bản án:</strong> <span id="ptTong" class="text-danger fs-5">0 đ</span></p>
+                    <div id="ptChitiet" class="small text-muted"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button id="btnPhieuThu" class="btn btn-success">Lập phiếu thu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL XEM / IN PHIẾU THU -->
+<div class="modal fade" id="receiptModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-body" id="receiptContent"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button class="btn btn-primary" onclick="printReceipt()">In phiếu thu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/doimatkhau.js"></script>
+
+<script>
+/* ================== Tài khoản đang đăng nhập ================== */
+// Công chức (role 2) làm việc; admin (role 3) được vào để xem
+const STAFF_ROLES = [2, 3];
+(() => {
+    let acc = null;
+    try {
+        acc = JSON.parse(localStorage.getItem('account'));
+    } catch (e) {}
+    if (!acc || !STAFF_ROLES.includes(acc.role)) {
+        alert('Vui lòng đăng nhập bằng tài khoản công chức');
+        location = '/trang-chu';
+    }
+})();
+
+// Xóa phiên đăng nhập (cookie JWT) trên server rồi về trang chủ
+function logout() {
+    localStorage.removeItem('account');
+    fetch('/dang-xuat', { credentials: 'include' })
+        .catch(console.error)
+        .finally(() => location = '/trang-chu');
+}
+
+const MAX_HOSO = 200; // Giới hạn hồ sơ mỗi chấp hành viên (server cũng kiểm tra)
+let enforcers = [];
+
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+    if (id === 'phancong') loadPhanCong();
+    if (id === 'xacnhan') loadPendingHoSo();
+    if (id === 'phongban') loadPhongBan();
+    if (id === 'baocao') openBaoCao();
+    if (id === 'thongke') loadThongKe();
+    if (id === 'doanhthu') openDoanhThu();
+    if (id === 'anphi') loadAnPhi().then(renderAnPhi);
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.innerText = text ?? '';
+    return div.innerHTML;
+}
+
+/* ================== Tải dữ liệu phân công ================== */
+function loadPhanCong() {
+    loadUnassignedHoSo();
+    loadEnforcers();
+}
+
+function loadUnassignedHoSo() {
+    fetch('/hoso/chua-phan-cong')
+        .then(res => res.json())
+        .then(list => {
+            const tbody = document.getElementById('hosoTable');
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Không có hồ sơ nào chờ phân công</td></tr>';
+            } else {
+                tbody.innerHTML = list.map(hs => `
+                    <tr>
+                        <td><input type="checkbox" class="hoso-check" value="${hs._id}" onchange="updateSelectedCount()"></td>
+                        <td>${escapeHtml(hs.mahoso)}</td>
+                        <td>${escapeHtml(hs.tennguoi)}</td>
+                        <td>${escapeHtml(hs.loaihoso)}</td>
+                        <td>${new Date(hs.createdAt).toLocaleDateString('vi-VN')}</td>
+                    </tr>`).join('');
+            }
+            document.getElementById('checkAll').checked = false;
+            updateSelectedCount();
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không tải được danh sách hồ sơ');
+        });
+}
+
+const NO_PHONGBAN = 'none';
+
+function loadEnforcers() {
+    fetch('/enforcers')
+        .then(res => res.json())
+        .then(list => {
+            enforcers = list;
+
+            // Bộ lọc gồm các phòng ban đang có chấp hành viên
+            const filter = document.getElementById('phongbanFilter');
+            const selectedPhong = filter.value;
+            const phongs = new Map(list.filter(e => e.phongban).map(e => [e.phongban._id, e.phongban.tenphong]));
+            filter.innerHTML = '<option value="">-- Tất cả phòng ban --</option>'
+                + [...phongs].sort((a, b) => a[1].localeCompare(b[1], 'vi'))
+                    .map(([id, ten]) => `<option value="${id}">${escapeHtml(ten)}</option>`).join('')
+                + (list.some(e => !e.phongban) ? `<option value="${NO_PHONGBAN}">Chưa có phòng ban</option>` : '');
+            filter.value = [...filter.options].some(o => o.value === selectedPhong) ? selectedPhong : '';
+
+            renderOfficerOptions();
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không tải được danh sách chấp hành viên');
+        });
+}
+
+function renderOfficerOptions() {
+    const phong = document.getElementById('phongbanFilter').value;
+    const visible = enforcers.filter(e => !phong
+        || (phong === NO_PHONGBAN ? !e.phongban : e.phongban && e.phongban._id === phong));
+
+    const select = document.getElementById('officerSelect');
+    const selected = select.value;
+    select.innerHTML = `<option value="">-- Chọn (${visible.length} chấp hành viên) --</option>` + visible.map(e => {
+        const full = e.assignedCount >= e.limit;
+        const tenphong = !phong && e.phongban ? ` - ${escapeHtml(e.phongban.tenphong)}` : '';
+        return `<option value="${e._id}" ${full ? 'disabled' : ''}>`
+            + `${escapeHtml(e.fullname)}${tenphong} (${e.assignedCount}/${e.limit})${full ? ' - đã đủ' : ''}</option>`;
+    }).join('');
+    select.value = visible.some(e => e._id === selected) ? selected : '';
+    showOfficerInfo(select);
+}
+
+/* ================== Chọn hồ sơ ================== */
+function getSelectedIds() {
+    return [...document.querySelectorAll('.hoso-check:checked')].map(c => c.value);
+}
+
+function toggleAll(box) {
+    document.querySelectorAll('.hoso-check').forEach(c => c.checked = box.checked);
+    updateSelectedCount();
+}
+
+function updateSelectedCount() {
+    document.getElementById('selectedCount').innerText = getSelectedIds().length;
+    showOfficerInfo(document.getElementById('officerSelect'));
+}
+
+function showAssign() {
+    if (getSelectedIds().length === 0) {
+        alert('Vui lòng chọn ít nhất một hồ sơ');
+        return;
+    }
+    document.getElementById('assignBox').style.display = 'block';
+}
+
+/* ================== Thông tin chấp hành viên ================== */
+function showOfficerInfo(select) {
+    const infoBox = document.getElementById('officerInfo');
+    const officer = enforcers.find(e => e._id === select.value);
+    if (!officer) {
+        infoBox.style.display = 'none';
+        return;
+    }
+
+    const selectedCount = getSelectedIds().length;
+    const remaining = officer.limit - officer.assignedCount;
+    const percent = Math.min(100, officer.assignedCount / officer.limit * 100);
+    const bar = document.getElementById('workloadBar');
+    const warning = document.getElementById('workloadWarning');
+
+    document.getElementById('name').innerText = officer.fullname;
+    document.getElementById('phone').innerText = officer.phone || 'Chưa cập nhật';
+    document.getElementById('officerPhongBan').innerText = officer.phongban ? officer.phongban.tenphong : 'Chưa có phòng ban';
+    document.getElementById('workload').innerText =
+        `${officer.assignedCount}/${officer.limit} hồ sơ (còn nhận được ${Math.max(remaining, 0)})`;
+    bar.style.width = percent + '%';
+    bar.className = 'progress-bar ' + (percent >= 90 ? 'bg-danger' : percent >= 70 ? 'bg-warning' : 'bg-success');
+
+    if (selectedCount > remaining) {
+        warning.innerText = `Bạn đang chọn ${selectedCount} hồ sơ, vượt quá số hồ sơ chấp hành viên này còn nhận được.`;
+        warning.style.display = 'block';
+    } else {
+        warning.style.display = 'none';
+    }
+    infoBox.style.display = 'block';
+}
+
+/* ================== Phân công ================== */
+function assignHoSo() {
+    const hosoIds = getSelectedIds();
+    const officerId = document.getElementById('officerSelect').value;
+    const officer = enforcers.find(e => e._id === officerId);
+
+    if (hosoIds.length === 0) return alert('Vui lòng chọn ít nhất một hồ sơ');
+    if (!officer) return alert('Vui lòng chọn chấp hành viên');
+    if (officer.assignedCount + hosoIds.length > MAX_HOSO) {
+        return alert(`Chấp hành viên chỉ được xử lý tối đa ${MAX_HOSO} hồ sơ. `
+            + `Hiện còn nhận được ${Math.max(MAX_HOSO - officer.assignedCount, 0)} hồ sơ.`);
+    }
+
+    const btn = document.getElementById('assignBtn');
+    btn.disabled = true;
+
+    fetch('/hoso/phan-cong', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hosoIds, officerId })
+    })
+        .then(res => res.json())
+        .then(obj => {
+            alert(obj.message);
+            if (obj.code === 200) {
+                document.getElementById('assignBox').style.display = 'none';
+            }
+            loadPhanCong();
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        })
+        .finally(() => btn.disabled = false);
+}
+
+/* ================== Xác nhận hồ sơ ================== */
+let pendingList = [];
+let currentHoSo = null;
+
+function formatDate(value) {
+    return new Date(value).toLocaleString('vi-VN');
+}
+
+function loadPendingHoSo() {
+    fetch('/hoso/cho-xac-nhan')
+        .then(res => res.json())
+        .then(list => {
+            pendingList = list;
+            const tbody = document.getElementById('pendingTable');
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Không có hồ sơ nào chờ xác nhận</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(hs => {
+                const daBoSung = hs.lichsu.some(l => l.ghichu.startsWith('Người dân đã bổ sung'));
+                return `
+                    <tr>
+                        <td>${hs.mahoso ? escapeHtml(hs.mahoso) : '<span class="text-muted">Chưa có mã</span>'}</td>
+                        <td>${escapeHtml(hs.tennguoi)}</td>
+                        <td>${escapeHtml(hs.loaihoso)}</td>
+                        <td>${hs.files.length} file</td>
+                        <td>${formatDate(hs.updatedAt)} ${daBoSung ? '<span class="badge bg-info">Đã bổ sung</span>' : ''}</td>
+                        <td><button class="btn btn-primary btn-sm" onclick="openHoSo('${hs._id}')">Xem bản án</button></td>
+                    </tr>`;
+            }).join('');
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không tải được danh sách hồ sơ chờ xác nhận');
+        });
+}
+
+function openHoSo(id) {
+    currentHoSo = pendingList.find(hs => hs._id === id);
+    if (!currentHoSo) return;
+
+    document.getElementById('mMahoso').innerText = currentHoSo.mahoso || `của ${currentHoSo.tennguoi}`;
+    document.getElementById('mMahosoInput').value = currentHoSo.mahoso || '';
+    document.getElementById('mTennguoi').innerText = currentHoSo.tennguoi;
+    document.getElementById('mCccd').innerText = currentHoSo.cccd;
+    document.getElementById('mSdt').innerText = currentHoSo.sdt || '(Không có)';
+    document.getElementById('mDiachi').innerText = currentHoSo.diachi || '(Không có)';
+    document.getElementById('mLoaihoso').innerText = currentHoSo.loaihoso;
+    document.getElementById('mNoidung').innerText = currentHoSo.noidung || '(Không có)';
+    document.getElementById('mPhanhoi').value = '';
+
+    document.getElementById('mFiles').innerHTML = currentHoSo.files.length === 0
+        ? '<li class="list-group-item text-muted">Không có file</li>'
+        : currentHoSo.files.map((f, i) => `
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>${escapeHtml(f.originalname)} <small class="text-muted">(${formatDate(f.uploadedAt)})</small></span>
+                <span>
+                    <button class="btn btn-outline-primary btn-sm" onclick="previewFile(${i})">Xem</button>
+                    <a class="btn btn-outline-secondary btn-sm" href="/uploads/banan/${encodeURIComponent(f.filename)}" target="_blank">Mở tab mới</a>
+                </span>
+            </li>`).join('');
+
+    document.getElementById('mLichsu').innerHTML = currentHoSo.lichsu.map(l => `
+        <li class="list-group-item px-0">
+            <strong>${formatDate(l.thoigian)}</strong> - ${escapeHtml(l.trangthai)}
+            ${l.ghichu ? `<br><span class="text-muted">${escapeHtml(l.ghichu)}</span>` : ''}
+        </li>`).join('');
+
+    const preview = document.getElementById('mPreview');
+    preview.innerHTML = 'Chọn một file bản án để xem';
+    if (currentHoSo.files.length > 0) previewFile(0);
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('hosoModal')).show();
+}
+
+function previewFile(index) {
+    const file = currentHoSo.files[index];
+    const url = '/uploads/banan/' + encodeURIComponent(file.filename);
+    const preview = document.getElementById('mPreview');
+    preview.innerHTML = file.mimetype === 'application/pdf'
+        ? `<iframe src="${url}" class="w-100 h-100 border-0"></iframe>`
+        : `<img src="${url}" class="mw-100 mh-100" alt="Bản án">`;
+}
+
+function closeHoSoModal(message) {
+    alert(message);
+    bootstrap.Modal.getInstance(document.getElementById('hosoModal')).hide();
+    loadPendingHoSo();
+}
+
+function confirmHoSo() {
+    if (!currentHoSo) return;
+    const input = document.getElementById('mMahosoInput');
+    const mahoso = input.value.trim();
+    if (!mahoso || !input.checkValidity()) {
+        alert('Vui lòng nhập mã hồ sơ hợp lệ: chỉ gồm chữ, số và các ký tự / . _ - (không có dấu cách)');
+        return input.focus();
+    }
+
+    fetch(`/hoso/${currentHoSo._id}/xac-nhan`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mahoso })
+    })
+        .then(res => res.json())
+        .then(obj => {
+            // Mã trùng: giữ cửa sổ mở để nhập mã khác
+            if (obj.code !== 200) {
+                alert(obj.message);
+                return input.focus();
+            }
+            closeHoSoModal(obj.message);
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        });
+}
+
+function requestSupplement() {
+    if (!currentHoSo) return;
+    const phanhoi = document.getElementById('mPhanhoi').value.trim();
+    if (!phanhoi) {
+        alert('Vui lòng nhập nội dung bản án còn thiếu để gửi cho người dân');
+        document.getElementById('mPhanhoi').focus();
+        return;
+    }
+
+    fetch(`/hoso/${currentHoSo._id}/yeu-cau-bo-sung`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phanhoi })
+    })
+        .then(res => res.json())
+        .then(obj => closeHoSoModal(obj.message))
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        });
+}
+
+/* ================== Quản lý phòng ban ================== */
+const ROLE_NAMES = { 1: 'Chấp hành viên', 2: 'Công chức' };
+let phongbanList = [];
+let editingPhongBanId = null;
+let currentPhongBanId = null;
+
+function handleResult(obj, onSuccess) {
+    alert(obj.message);
+    if (obj.code >= 200 && obj.code < 300 && onSuccess) onSuccess();
+}
+
+function loadPhongBan() {
+    return fetch('/phongban')
+        .then(res => res.json())
+        .then(list => {
+            phongbanList = list;
+            const tbody = document.getElementById('phongbanTable');
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Chưa có phòng ban nào</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(pb => `
+                <tr>
+                    <td>${escapeHtml(pb.maphong)}</td>
+                    <td>${escapeHtml(pb.tenphong)}</td>
+                    <td>${getTruongPhong(pb) ? escapeHtml(getTruongPhong(pb).fullname) : '<span class="text-muted">Chưa có</span>'}</td>
+                    <td style="white-space:pre-wrap">${escapeHtml(pb.mota)}</td>
+                    <td>${pb.members.length}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="openMembers('${pb._id}')">Nhân viên</button>
+                        <button class="btn btn-warning btn-sm" onclick="openPhongBanForm('${pb._id}')">Sửa</button>
+                        <button class="btn btn-danger btn-sm" onclick="deletePhongBan('${pb._id}')">Xóa</button>
+                    </td>
+                </tr>`).join('');
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không tải được danh sách phòng ban');
+        });
+}
+
+function openPhongBanForm(id) {
+    const pb = phongbanList.find(p => p._id === id);
+    editingPhongBanId = pb ? pb._id : null;
+    document.getElementById('pbModalTitle').innerText = pb ? 'Sửa phòng ban' : 'Thêm phòng ban';
+    document.getElementById('pbMaphong').value = pb ? pb.maphong : '';
+    document.getElementById('pbTenphong').value = pb ? pb.tenphong : '';
+    document.getElementById('pbMota').value = pb ? pb.mota : '';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('phongbanModal')).show();
+}
+
+function savePhongBan(e) {
+    e.preventDefault();
+    const data = {
+        maphong: document.getElementById('pbMaphong').value.trim(),
+        tenphong: document.getElementById('pbTenphong').value.trim(),
+        mota: document.getElementById('pbMota').value.trim()
+    };
+
+    fetch(editingPhongBanId ? `/phongban/${editingPhongBanId}` : '/phongban', {
+        method: editingPhongBanId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+        .then(res => res.json())
+        .then(obj => handleResult(obj, () => {
+            bootstrap.Modal.getInstance(document.getElementById('phongbanModal')).hide();
+            loadPhongBan();
+        }))
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        });
+}
+
+function deletePhongBan(id) {
+    const pb = phongbanList.find(p => p._id === id);
+    if (!pb || !confirm(`Xóa phòng ban "${pb.tenphong}"?`)) return;
+
+    fetch(`/phongban/${id}`, { method: 'DELETE' })
+        .then(res => res.json())
+        .then(obj => handleResult(obj, loadPhongBan))
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        });
+}
+
+/* ================== Nhân viên phòng ban ================== */
+function getTruongPhong(pb) {
+    return pb.members.find(m => m._id === pb.truongphong);
+}
+
+function setTruongPhong(accountId) {
+    fetch(`/phongban/${currentPhongBanId}/truong-phong`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accountId })
+    })
+        .then(res => res.json())
+        .then(obj => handleResult(obj, () => loadPhongBan().then(renderMembers)))
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        });
+}
+
+function openMembers(id) {
+    currentPhongBanId = id;
+    renderMembers();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('memberModal')).show();
+}
+
+function renderMembers() {
+    const pb = phongbanList.find(p => p._id === currentPhongBanId);
+    if (!pb) return;
+
+    document.getElementById('mbTenphong').innerText = pb.tenphong;
+    document.getElementById('memberTable').innerHTML = pb.members.length === 0
+        ? '<tr><td colspan="5" class="text-center text-muted">Phòng ban chưa có nhân viên</td></tr>'
+        : pb.members.map(m => {
+            const isTruongPhong = m._id === pb.truongphong;
+            return `
+            <tr>
+                <td>${escapeHtml(m.fullname)} ${isTruongPhong ? '<span class="badge bg-danger">Trưởng phòng</span>' : ''}</td>
+                <td>${escapeHtml(m.username)}</td>
+                <td>${ROLE_NAMES[m.role] || ''}</td>
+                <td>${escapeHtml(m.phone || m.phoneNumber)}</td>
+                <td class="text-nowrap">
+                    ${isTruongPhong
+                        ? `<button class="btn btn-outline-secondary btn-sm" onclick="setTruongPhong(null)">Bỏ trưởng phòng</button>`
+                        : `<button class="btn btn-outline-primary btn-sm" onclick="setTruongPhong('${m._id}')">Làm trưởng phòng</button>`}
+                    <button class="btn btn-outline-danger btn-sm" onclick="removeMember('${m._id}')">Gỡ</button>
+                </td>
+            </tr>`;
+        }).join('');
+
+    fetch('/phongban/nhan-vien')
+        .then(res => res.json())
+        .then(staff => {
+            const others = staff.filter(s => !s.phongban || s.phongban._id !== pb._id);
+            document.getElementById('mbStaffSelect').innerHTML = '<option value="">-- Chọn chấp hành viên / công chức --</option>'
+                + others.map(s => `<option value="${s._id}">${escapeHtml(s.fullname)} - ${ROLE_NAMES[s.role] || ''}`
+                    + `${s.phongban ? ` (đang ở ${escapeHtml(s.phongban.tenphong)})` : ''}</option>`).join('');
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không tải được danh sách nhân viên');
+        });
+}
+
+function addMember() {
+    const accountId = document.getElementById('mbStaffSelect').value;
+    if (!accountId) return alert('Vui lòng chọn nhân viên');
+
+    fetch(`/phongban/${currentPhongBanId}/nhan-vien`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accountId })
+    })
+        .then(res => res.json())
+        .then(obj => handleResult(obj, () => loadPhongBan().then(renderMembers)))
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        });
+}
+
+function removeMember(accountId) {
+    fetch(`/phongban/${currentPhongBanId}/nhan-vien/${accountId}`, { method: 'DELETE' })
+        .then(res => res.json())
+        .then(obj => handleResult(obj, () => loadPhongBan().then(renderMembers)))
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        });
+}
+
+/* ================== Báo cáo tiến độ ================== */
+const STATUS_COLORS = { 'Đã phân công': 'info', 'Đang xử lý': 'primary', 'Tạm dừng': 'warning', 'Hoàn thành': 'success' };
+const THU_TU_GIAI_DOAN = ['Khởi động', 'Tự nguyện', 'Xác nhận điều kiện', 'Cưỡng chế', 'Kết thúc'];
+const NHANH_KHONG_TU_NGUYEN = ['Xác nhận điều kiện', 'Cưỡng chế'];
+let baocaoList = [];
+let currentBaoCao = null;
+
+function getCurrentAccount() {
+    try {
+        return JSON.parse(localStorage.getItem('account')) || null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function formatMoney(value) {
+    return Number(value || 0).toLocaleString('vi-VN') + ' đ';
+}
+
+function openBaoCao() {
+    loadPhongBan().then(() => {
+        const select = document.getElementById('bcPhongban');
+        const selected = select.value;
+        select.innerHTML = '<option value="">-- Tất cả phòng ban --</option>'
+            + phongbanList.map(pb => `<option value="${pb._id}">${escapeHtml(pb.tenphong)}</option>`).join('')
+            + `<option value="${NO_PHONGBAN}">Chưa có phòng ban</option>`;
+        select.value = [...select.options].some(o => o.value === selected) ? selected : '';
+        loadBaoCao();
+    });
+}
+
+function loadBaoCao() {
+    const params = new URLSearchParams();
+    const phongban = document.getElementById('bcPhongban').value;
+    const chv = document.getElementById('bcChv').value.trim();
+    const trangthai = document.getElementById('bcTrangthai').value;
+    const songay = document.getElementById('bcSongay').value;
+    if (phongban) params.set('phongban', phongban);
+    if (chv) params.set('chv', chv);
+    if (trangthai) params.set('trangthai', trangthai);
+    if (songay) params.set('songay', songay);
+
+    fetch('/baocao?' + params)
+        .then(res => res.json())
+        .then(list => {
+            const tbody = document.getElementById('bcTable');
+            if (!Array.isArray(list)) {
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center text-danger">${escapeHtml(list.message)}</td></tr>`;
+                return;
+            }
+            baocaoList = list;
+            renderThongKe(list);
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted">Không có hồ sơ nào phù hợp</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(hs => {
+                const officer = hs.assignedTo;
+                const daKetThuc = hs.trangthai === 'Hoàn thành' && hs.giaidoan === 'Kết thúc';
+                let action = `<button class="btn btn-outline-primary btn-sm" onclick="openBaoCaoHoSo('${hs._id}')">Xem</button>`;
+                if (hs.phieuthu) {
+                    action += ` <button class="btn btn-outline-success btn-sm" onclick="showReceipt('${hs._id}')">Phiếu thu</button>`;
+                } else if (daKetThuc) {
+                    action += ` <button class="btn btn-success btn-sm" onclick="openPhieuThu('${hs._id}')">Lập phiếu thu</button>`;
+                }
+                return `
+                    <tr>
+                        <td>${escapeHtml(hs.mahoso)}</td>
+                        <td>${escapeHtml(hs.tennguoi)}</td>
+                        <td>${escapeHtml(hs.loaihoso)}</td>
+                        <td>${officer ? escapeHtml(officer.fullname || officer.userName) : '-'}</td>
+                        <td>${officer && officer.phongban ? escapeHtml(officer.phongban.tenphong) : '<span class="text-muted">Chưa có</span>'}</td>
+                        <td><span class="badge bg-${STATUS_COLORS[hs.trangthai] || 'secondary'}">${escapeHtml(hs.trangthai)}</span></td>
+                        <td>${hs.trangthai === 'Đã phân công' ? '<span class="text-muted">Chờ nhận</span>' : escapeHtml(hs.giaidoan || 'Khởi động')}</td>
+                        <td>${hs.assignedAt ? new Date(hs.assignedAt).toLocaleDateString('vi-VN') : '-'}</td>
+                        <td class="text-nowrap">${action}</td>
+                    </tr>`;
+            }).join('');
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không tải được báo cáo');
+        });
+}
+
+function renderThongKe(list) {
+    const count = (fn) => list.filter(fn).length;
+    const items = [
+        ['Tổng hồ sơ', list.length, 'secondary'],
+        ['Chờ CHV nhận', count(hs => hs.trangthai === 'Đã phân công'), 'info'],
+        ['Đang xử lý', count(hs => hs.trangthai === 'Đang xử lý'), 'primary'],
+        ['Tạm dừng', count(hs => hs.trangthai === 'Tạm dừng'), 'warning'],
+        ['Hoàn thành', count(hs => hs.trangthai === 'Hoàn thành'), 'success'],
+        ['Đã lập phiếu thu', count(hs => hs.phieuthu), 'dark']
+    ];
+    document.getElementById('bcThongke').innerHTML = items.map(([ten, so, mau]) => `
+        <div class="col-md-2 col-6">
+            <div class="border border-${mau} rounded p-2">
+                <div class="fs-4 fw-bold text-${mau}">${so}</div>
+                <small>${ten}</small>
+            </div>
+        </div>`).join('');
+}
+
+/* ================== Chi tiết hồ sơ trong báo cáo ================== */
+function openBaoCaoHoSo(id) {
+    currentBaoCao = baocaoList.find(hs => hs._id === id);
+    if (!currentBaoCao) return;
+    const hs = currentBaoCao;
+    const officer = hs.assignedTo;
+
+    document.getElementById('bcMahoso').innerText = hs.mahoso;
+    document.getElementById('bcTennguoi').innerText = hs.tennguoi;
+    document.getElementById('bcCccd').innerText = hs.cccd;
+    document.getElementById('bcSdt').innerText = hs.sdt || '(Không có)';
+    document.getElementById('bcDiachi').innerText = hs.diachi || '(Không có)';
+    document.getElementById('bcLoaihoso').innerText = hs.loaihoso;
+    document.getElementById('bcOfficer').innerText = officer
+        ? (officer.fullname || officer.userName) + (officer.phongban ? ` - ${officer.phongban.tenphong}` : '')
+        : '-';
+    document.getElementById('bcNoidung').innerText = hs.noidung || '(Không có)';
+    document.getElementById('bcNoidungxuly').innerText = hs.noidungxuly || '(Chưa cập nhật)';
+
+    const cc = hs.cuongche;
+    const ccBox = document.getElementById('bcCuongChe');
+    ccBox.style.display = cc && cc.cancu && cc.cancu.length ? 'block' : 'none';
+    if (cc && cc.cancu) {
+        ccBox.innerHTML = `<strong>Điều kiện cưỡng chế</strong> (${formatDate(cc.thoigian)})`
+            + `<ul class="mb-1">${cc.cancu.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>`
+            + `<span style="white-space:pre-wrap">${escapeHtml(cc.noidung)}</span>`;
+    }
+
+    // Thanh giai đoạn: đã qua (xanh lá), hiện tại (xanh dương),
+    // Xác nhận điều kiện / Cưỡng chế bị bỏ qua khi đã tự nguyện thi hành (gạch ngang)
+    const current = hs.trangthai === 'Đã phân công' ? null : (hs.giaidoan || 'Khởi động');
+    const visited = new Set(hs.lichsu.map(l => l.giaidoan).filter(Boolean));
+    if (current) visited.add(current);
+    document.getElementById('bcStepper').innerHTML = THU_TU_GIAI_DOAN.map((gd, i) => {
+        let cls = 'bg-light text-muted border';
+        if (gd === current) cls = current === 'Kết thúc' ? 'bg-success' : 'bg-primary';
+        else if (visited.has(gd)) cls = 'bg-success';
+        else if (NHANH_KHONG_TU_NGUYEN.includes(gd) && current === 'Kết thúc') cls = 'bg-light text-muted border text-decoration-line-through';
+        return `<span class="badge fs-6 ${cls}">${i + 1}. ${gd}</span>`;
+    }).join('');
+
+    // Bản án người dân gửi và tài liệu chấp hành viên đính kèm
+    hs.allFiles = [...hs.files, ...(hs.tailieu || []).map(f => ({ ...f, originalname: '[Tài liệu CHV] ' + f.originalname }))];
+    document.getElementById('bcFiles').innerHTML = hs.allFiles.length === 0
+        ? '<li class="list-group-item text-muted">Không có file</li>'
+        : hs.allFiles.map((f, i) => `
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>${escapeHtml(f.originalname)}</span>
+                <span>
+                    <button class="btn btn-outline-primary btn-sm" onclick="previewBaoCaoFile(${i})">Xem</button>
+                    <a class="btn btn-outline-secondary btn-sm" href="/uploads/banan/${encodeURIComponent(f.filename)}" target="_blank">Mở tab mới</a>
+                </span>
+            </li>`).join('');
+
+    document.getElementById('bcLichsu').innerHTML = [...hs.lichsu].reverse().map(l => `
+        <li class="list-group-item px-0">
+            <strong>${formatDate(l.thoigian)}</strong> - ${escapeHtml(l.trangthai)}
+            ${l.giaidoan ? `<span class="badge bg-secondary">${escapeHtml(l.giaidoan)}</span>` : ''}
+            ${l.ghichu ? `<br><span class="text-muted">${escapeHtml(l.ghichu)}</span>` : ''}
+        </li>`).join('');
+
+    document.getElementById('bcPreview').innerHTML = 'Chọn một file bản án để xem';
+    if (hs.allFiles.length > 0) previewBaoCaoFile(0);
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('bcModal')).show();
+}
+
+function previewBaoCaoFile(index) {
+    const file = currentBaoCao.allFiles[index];
+    const url = '/uploads/banan/' + encodeURIComponent(file.filename);
+    document.getElementById('bcPreview').innerHTML = file.mimetype === 'application/pdf'
+        ? `<iframe src="${url}" class="w-100 h-100 border-0"></iframe>`
+        : `<img src="${url}" class="mw-100 mh-100" alt="Bản án">`;
+}
+
+/* ================== Phiếu thu ================== */
+// Giá trị bằng tiền của bản án = án phí (theo bảng án phí) + tiền thi hành án (nếu có)
+function getTienPhieuThu() {
+    const anphi = Number(document.getElementById('ptAnphi').value) || 0;
+    const tienTHA = Number(document.getElementById('ptTienTHA').value) || 0;
+    return { anphi, tienTHA, tong: anphi + tienTHA };
+}
+
+function previewTongTien() {
+    const { anphi, tienTHA, tong } = getTienPhieuThu();
+    document.getElementById('ptTong').innerText = formatMoney(tong);
+    document.getElementById('ptChitiet').innerText = `Án phí ${formatMoney(anphi)} + Tiền thi hành án ${formatMoney(tienTHA)}`;
+}
+
+function openPhieuThu(id) {
+    currentBaoCao = baocaoList.find(hs => hs._id === id);
+    if (!currentBaoCao) return;
+
+    // Lấy bảng án phí mới nhất để điền sẵn án phí theo loại hồ sơ
+    loadAnPhi().then(() => {
+        const muc = anphiList.find(a => a.loaihoso === currentBaoCao.loaihoso);
+        document.getElementById('ptMahoso').innerText = currentBaoCao.mahoso;
+        document.getElementById('ptNguoinop').value = currentBaoCao.tennguoi;
+        document.getElementById('ptAnphi').value = muc ? muc.mucanphi : '';
+        document.getElementById('ptAnphiHint').innerText = muc
+            ? `Theo bảng án phí loại "${muc.loaihoso}". Có thể chỉnh nếu bản án quy định khác.`
+            : `Loại "${currentBaoCao.loaihoso || 'không rõ'}" chưa có trong bảng án phí, vui lòng nhập tay.`;
+        document.getElementById('ptTienTHA').value = '';
+        document.getElementById('ptHinhthuc').value = 'Tiền mặt';
+        document.getElementById('ptNoidung').value = `Thu án phí và tiền thi hành án hồ sơ ${currentBaoCao.mahoso}`;
+        previewTongTien();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('ptModal')).show();
+    });
+}
+
+function savePhieuThu(e) {
+    e.preventDefault();
+    if (!currentBaoCao) return;
+    const { anphi, tienTHA, tong } = getTienPhieuThu();
+    if (tong <= 0) return alert('Tổng tiền của phiếu thu phải lớn hơn 0');
+    if (!confirm(`Lập phiếu thu ${formatMoney(tong)} cho hồ sơ ${currentBaoCao.mahoso}?`)) return;
+
+    const account = getCurrentAccount();
+    const btn = document.getElementById('btnPhieuThu');
+    btn.disabled = true;
+
+    fetch(`/baocao/${currentBaoCao._id}/phieu-thu`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            nguoinop: document.getElementById('ptNguoinop').value.trim(),
+            anphi,
+            tienthihanhan: tienTHA,
+            hinhthuc: document.getElementById('ptHinhthuc').value,
+            noidung: document.getElementById('ptNoidung').value.trim(),
+            accountId: account ? account._id : null
+        })
+    })
+        .then(res => res.json())
+        .then(obj => {
+            alert(obj.message);
+            if (obj.code === 201) {
+                bootstrap.Modal.getInstance(document.getElementById('ptModal')).hide();
+                loadBaoCao();
+                showReceipt(currentBaoCao._id);
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        })
+        .finally(() => btn.disabled = false);
+}
+
+// Đọc số tiền bằng chữ
+const CHU_SO = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+const DON_VI = ['', ' nghìn', ' triệu', ' tỷ', ' nghìn tỷ', ' triệu tỷ'];
+
+function docBaSo(so, docDu) {
+    const tram = Math.floor(so / 100), chuc = Math.floor(so % 100 / 10), dv = so % 10;
+    const parts = [];
+    if (docDu || tram > 0) parts.push(CHU_SO[tram] + ' trăm');
+    if (chuc > 1) parts.push(CHU_SO[chuc] + ' mươi');
+    else if (chuc === 1) parts.push('mười');
+    else if (dv > 0 && parts.length > 0) parts.push('lẻ');
+    if (dv === 1 && chuc > 1) parts.push('mốt');
+    else if (dv === 5 && chuc > 0) parts.push('lăm');
+    else if (dv > 0) parts.push(CHU_SO[dv]);
+    return parts.join(' ');
+}
+
+function docSoTien(soTien) {
+    let n = Math.round(soTien);
+    if (n === 0) return 'Không đồng';
+    const nhom = [];
+    while (n > 0) {
+        nhom.push(n % 1000);
+        n = Math.floor(n / 1000);
+    }
+    const parts = [];
+    for (let i = nhom.length - 1; i >= 0; i--) {
+        if (nhom[i] === 0) continue;
+        parts.push(docBaSo(nhom[i], parts.length > 0) + DON_VI[i]);
+    }
+    const text = parts.join(' ');
+    return text.charAt(0).toUpperCase() + text.slice(1) + ' đồng';
+}
+
+function showReceipt(hosoId) {
+    fetch(`/baocao/${hosoId}/phieu-thu`)
+        .then(res => res.json())
+        .then(pt => {
+            if (!pt.sophieu) return alert(pt.message);
+            const ngay = new Date(pt.createdAt);
+            // Phiếu cũ (trước khi có án phí) chỉ có số tiền thực nhận và phí thi hành án
+            const phieuCu = pt.tongtien == null;
+            const tong = phieuCu ? pt.phithihanhan || 0 : pt.tongtien;
+            const dong = (ten, tien, dam) => `<tr><td style="padding:4px 8px;border:1px solid #000">${ten}</td>`
+                + `<td style="padding:4px 8px;border:1px solid #000;text-align:right">${dam ? '<strong>' : ''}${formatMoney(tien)}${dam ? '</strong>' : ''}</td></tr>`;
+            const bangTien = phieuCu
+                ? dong('Số tiền / giá trị tài sản thực nhận', pt.sotienthucnhan) + dong('Phí thi hành án', pt.phithihanhan, true)
+                : dong('Án phí', pt.anphi) + dong('Tiền thi hành án', pt.tienthihanhan) + dong('Tổng cộng', tong, true);
+            document.getElementById('receiptContent').innerHTML = `
+                <div id="receiptPrint" style="font-family:'Times New Roman',serif">
+                    <div style="display:flex;justify-content:space-between">
+                        <div style="text-align:center"><strong>CƠ QUAN THI HÀNH ÁN DÂN SỰ</strong></div>
+                        <div style="text-align:center">
+                            <strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br>
+                            <em>Độc lập - Tự do - Hạnh phúc</em>
+                        </div>
+                    </div>
+                    <h4 style="text-align:center;margin:24px 0 4px">${phieuCu ? 'BIÊN LAI THU PHÍ THI HÀNH ÁN' : 'PHIẾU THU'}</h4>
+                    <p style="text-align:center;margin:0">Số: ${escapeHtml(pt.sophieu)}</p>
+                    <p style="text-align:center"><em>Ngày ${ngay.getDate()} tháng ${ngay.getMonth() + 1} năm ${ngay.getFullYear()}</em></p>
+                    <p>Họ tên người nộp: <strong>${escapeHtml(pt.nguoinop)}</strong></p>
+                    <p>Số CCCD: ${escapeHtml(pt.cccd)}</p>
+                    <p>Hồ sơ thi hành án: ${escapeHtml(pt.hoso ? pt.hoso.mahoso : '')}${pt.hoso && pt.hoso.loaihoso ? ` (${escapeHtml(pt.hoso.loaihoso)})` : ''}</p>
+                    <p>Nội dung thu: ${escapeHtml(pt.noidung)}</p>
+                    <table style="border-collapse:collapse;width:100%;margin-bottom:12px">${bangTien}</table>
+                    <p>Bằng chữ: <em>${docSoTien(tong)}</em></p>
+                    <p>Hình thức thu: ${escapeHtml(pt.hinhthuc)}</p>
+                    <div style="display:flex;justify-content:space-around;text-align:center;margin-top:32px">
+                        <div><strong>Người nộp tiền</strong><br><em>(Ký, ghi rõ họ tên)</em><br><br><br><br>${escapeHtml(pt.nguoinop)}</div>
+                        <div><strong>Người thu tiền</strong><br><em>(Ký, ghi rõ họ tên)</em><br><br><br><br>${escapeHtml(pt.tennguoilap)}</div>
+                    </div>
+                </div>`;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('receiptModal')).show();
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không tải được phiếu thu');
+        });
+}
+
+function printReceipt() {
+    const win = window.open('', '_blank');
+    if (!win) return alert('Trình duyệt đã chặn cửa sổ in, vui lòng cho phép pop-up');
+    win.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Phiếu thu</title></head>`
+        + `<body style="padding:24px">${document.getElementById('receiptPrint').outerHTML}</body></html>`);
+    win.document.close();
+    win.focus();
+    win.print();
+}
+
+/* ================== Thống kê theo tháng ================== */
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+function loadThongKe() {
+    const input = document.getElementById('tkThang');
+    if (!input.value) {
+        const now = new Date();
+        input.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    fetch('/baocao/thong-ke?thang=' + encodeURIComponent(input.value))
+        .then(res => res.json())
+        .then(data => {
+            if (!data.tong) return alert(data.message);
+            const [nam, thang] = data.thang.split('-').map(Number);
+            const tenThang = `tháng ${thang}/${nam}`;
+            const tong = data.tong;
+
+            const cards = [
+                [`Hoàn thành ${tenThang}`, tong.hoanthanh, 'success'],
+                ['Bản án treo', tong.treo, 'danger'],
+                ['Trong đó tạm dừng', tong.tamdung, 'warning'],
+                ['Tổng án phí', formatMoney(tong.anphi), 'primary'],
+                ['Tổng tiền thi hành án', formatMoney(tong.tienthihanhan), 'primary'],
+                ['Tổng giá trị', formatMoney(tong.tongtien), 'dark']
+            ];
+            document.getElementById('tkTong').innerHTML = cards.map(([ten, so, mau]) => `
+                <div class="col">
+                    <div class="border border-${mau} rounded p-2 h-100">
+                        <div class="fs-5 fw-bold text-${mau}">${so}</div>
+                        <small>${ten}</small>
+                    </div>
+                </div>`).join('');
+
+            const officerName = (o) => o ? escapeHtml(o.fullname || o.userName) : '-';
+
+            document.getElementById('tkHoanThanh').innerHTML = data.hoanthanh.length === 0
+                ? `<tr><td colspan="9" class="text-center text-muted">Không có bản án nào hoàn thành trong ${tenThang}</td></tr>`
+                : data.hoanthanh.map(hs => `
+                    <tr>
+                        <td>${escapeHtml(hs.mahoso)}</td>
+                        <td>${escapeHtml(hs.tennguoi)}</td>
+                        <td>${escapeHtml(hs.loaihoso)}</td>
+                        <td>${officerName(hs.assignedTo)}</td>
+                        <td>${new Date(hs.hoanthanhAt).toLocaleDateString('vi-VN')}</td>
+                        <td>${hs.phieuthu ? escapeHtml(hs.phieuthu.sophieu) : '<span class="badge bg-warning text-dark">Chưa lập</span>'}</td>
+                        <td class="text-end">${hs.phieuthu ? formatMoney(hs.phieuthu.anphi) : '-'}</td>
+                        <td class="text-end">${hs.phieuthu ? formatMoney(hs.phieuthu.tienthihanhan) : '-'}</td>
+                        <td class="text-end">${hs.phieuthu ? formatMoney(hs.phieuthu.tongtien) : '-'}</td>
+                    </tr>`).join('');
+            document.getElementById('tkHoanThanhTong').innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-end">Tổng ${tenThang}${tong.chuaLapPhieu ? ` (${tong.chuaLapPhieu} bản án chưa lập phiếu thu, chưa tính)` : ''}</td>
+                    <td class="text-end">${formatMoney(tong.anphi)}</td>
+                    <td class="text-end">${formatMoney(tong.tienthihanhan)}</td>
+                    <td class="text-end">${formatMoney(tong.tongtien)}</td>
+                </tr>`;
+
+            // Số ngày treo tính tới cuối tháng (hoặc hôm nay nếu là tháng hiện tại)
+            const mocTinh = Math.min(Date.now(), new Date(nam, thang, 1).getTime());
+            document.getElementById('tkTreo').innerHTML = data.treo.length === 0
+                ? `<tr><td colspan="7" class="text-center text-muted">Không có bản án treo</td></tr>`
+                : data.treo.map(hs => `
+                    <tr>
+                        <td>${escapeHtml(hs.mahoso)}</td>
+                        <td>${escapeHtml(hs.tennguoi)}</td>
+                        <td>${officerName(hs.assignedTo)}</td>
+                        <td>${hs.assignedTo && hs.assignedTo.phongban ? escapeHtml(hs.assignedTo.phongban.tenphong) : '<span class="text-muted">Chưa có</span>'}</td>
+                        <td>${new Date(hs.assignedAt).toLocaleDateString('vi-VN')}</td>
+                        <td>${Math.max(0, Math.floor((mocTinh - new Date(hs.assignedAt)) / MS_PER_DAY))}</td>
+                        <td>
+                            <span class="badge bg-${STATUS_COLORS[hs.trangthai] || 'secondary'}">${escapeHtml(hs.trangthai)}</span>
+                            ${hs.giaidoan ? `<small class="text-muted">(${escapeHtml(hs.giaidoan)})</small>` : ''}
+                        </td>
+                    </tr>`).join('');
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không tải được thống kê');
+        });
+}
+
+/* ================== Bảng án phí ================== */
+// Loại hồ sơ người dân chọn được khi gửi hồ sơ, dùng để gợi ý khi thêm án phí
+const LOAI_HO_SO = [
+    "Dân sự", "Kinh doanh thương mại", "Hình sự", "Lao động", "Trọng tải thương mại",
+    "Phá sản", "Hành chính", "Vụ việc cạnh tranh", "Tín dụng ngân hàng", "Biện pháp khẩn cấp tạm thời"
+];
+let anphiList = [];
+let editingAnPhiId = null;
+
+function loadAnPhi() {
+    return fetch('/anphi')
+        .then(res => res.json())
+        .then(list => anphiList = Array.isArray(list) ? list : [])
+        .catch(err => {
+            console.error(err);
+            alert('Không tải được bảng án phí');
+        });
+}
+
+function renderAnPhi() {
+    const tbody = document.getElementById('anphiTable');
+    if (anphiList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Chưa có mức án phí nào. '
+            + 'Bấm "Thêm mức mẫu còn thiếu" để tạo nhanh rồi chỉnh lại cho đúng quy định.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = anphiList.map(a => `
+        <tr>
+            <td>${escapeHtml(a.loaihoso)}</td>
+            <td class="text-end">${formatMoney(a.mucanphi)}</td>
+            <td>${escapeHtml(a.ghichu)}</td>
+            <td>${formatDate(a.updatedAt)}</td>
+            <td class="text-nowrap">
+                <button class="btn btn-warning btn-sm" onclick="openAnPhiForm('${a._id}')">Sửa</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteAnPhi('${a._id}')">Xóa</button>
+            </td>
+        </tr>`).join('');
+}
+
+function openAnPhiForm(id) {
+    const a = anphiList.find(x => x._id === id);
+    editingAnPhiId = a ? a._id : null;
+    document.getElementById('apModalTitle').innerText = a ? 'Sửa án phí' : 'Thêm án phí';
+    document.getElementById('apLoaihoso').value = a ? a.loaihoso : '';
+    document.getElementById('apMuc').value = a ? a.mucanphi : '';
+    document.getElementById('apGhichu').value = a ? a.ghichu : '';
+    const daCo = new Set(anphiList.map(x => x.loaihoso));
+    document.getElementById('apLoaiGoiY').innerHTML = LOAI_HO_SO.filter(l => !daCo.has(l))
+        .map(l => `<option value="${escapeHtml(l)}">`).join('');
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('anphiModal')).show();
+}
+
+function saveAnPhi(e) {
+    e.preventDefault();
+    const data = {
+        loaihoso: document.getElementById('apLoaihoso').value.trim(),
+        mucanphi: document.getElementById('apMuc').value,
+        ghichu: document.getElementById('apGhichu').value.trim()
+    };
+
+    fetch(editingAnPhiId ? `/anphi/${editingAnPhiId}` : '/anphi', {
+        method: editingAnPhiId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+        .then(res => res.json())
+        .then(obj => handleResult(obj, () => {
+            bootstrap.Modal.getInstance(document.getElementById('anphiModal')).hide();
+            loadAnPhi().then(renderAnPhi);
+        }))
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        });
+}
+
+function deleteAnPhi(id) {
+    const a = anphiList.find(x => x._id === id);
+    if (!a || !confirm(`Xóa án phí loại "${a.loaihoso}"? Các phiếu thu đã lập không bị ảnh hưởng.`)) return;
+
+    fetch(`/anphi/${id}`, { method: 'DELETE' })
+        .then(res => res.json())
+        .then(obj => handleResult(obj, () => loadAnPhi().then(renderAnPhi)))
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        });
+}
+
+function taoAnPhiMau() {
+    if (!confirm('Thêm các mức án phí mẫu cho những loại hồ sơ chưa có trong bảng? Mức mẫu cần được đối chiếu lại với quy định.')) return;
+    fetch('/anphi/mau', { method: 'POST' })
+        .then(res => res.json())
+        .then(obj => handleResult(obj, () => loadAnPhi().then(renderAnPhi)))
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        });
+}
+
+/* ================== Doanh thu ================== */
+// Ngày theo giờ máy, dạng YYYY-MM-DD cho ô chọn ngày
+function toInputDate(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function openDoanhThu() {
+    if (!document.getElementById('dtTu').value) chonKhoang(30);
+    else loadDoanhThu();
+    const nam = document.getElementById('dtNam');
+    if (!nam.value) nam.value = new Date().getFullYear();
+    loadDoanhThuThang();
+}
+
+// Chọn nhanh N ngày gần nhất, tính cả hôm nay
+function chonKhoang(soNgay) {
+    const den = new Date();
+    const tu = new Date(den.getFullYear(), den.getMonth(), den.getDate() - soNgay + 1);
+    document.getElementById('dtTu').value = toInputDate(tu);
+    document.getElementById('dtDen').value = toInputDate(den);
+    loadDoanhThu();
+}
+
+function thanhTyTrong(giaTri, lonNhat) {
+    const percent = lonNhat > 0 ? giaTri / lonNhat * 100 : 0;
+    return `<div class="progress" style="height:14px"><div class="progress-bar bg-danger" style="width:${percent}%"></div></div>`;
+}
+
+function loadDoanhThu() {
+    const tu = document.getElementById('dtTu').value;
+    const den = document.getElementById('dtDen').value;
+    fetch(`/baocao/doanh-thu?tu=${encodeURIComponent(tu)}&den=${encodeURIComponent(den)}`)
+        .then(res => res.json())
+        .then(data => {
+            if (!data.tong) return alert(data.message);
+            const tong = data.tong;
+            const cards = [
+                ['Số phiếu thu', tong.sophieu, 'secondary'],
+                ['Án phí', formatMoney(tong.anphi), 'primary'],
+                ['Tiền thi hành án', formatMoney(tong.tienthihanhan), 'primary'],
+                ['Tổng doanh thu', formatMoney(tong.tongtien), 'danger']
+            ];
+            document.getElementById('dtTong').innerHTML = cards.map(([ten, so, mau]) => `
+                <div class="col">
+                    <div class="border border-${mau} rounded p-2 h-100">
+                        <div class="fs-5 fw-bold text-${mau}">${so}</div>
+                        <small>${ten}</small>
+                    </div>
+                </div>`).join('');
+
+            document.getElementById('dtTheoLoai').innerHTML = data.theoloai.length === 0
+                ? '<tr><td colspan="6" class="text-center text-muted">Không có phiếu thu nào trong khoảng thời gian này</td></tr>'
+                : data.theoloai.map(l => `
+                    <tr>
+                        <td>${escapeHtml(l.loaihoso)}</td>
+                        <td class="text-end">${l.sophieu}</td>
+                        <td class="text-end">${formatMoney(l.anphi)}</td>
+                        <td class="text-end">${formatMoney(l.tienthihanhan)}</td>
+                        <td class="text-end fw-bold">${formatMoney(l.tongtien)}</td>
+                        <td>${thanhTyTrong(l.tongtien, tong.tongtien)}
+                            <small class="text-muted">${tong.tongtien ? (l.tongtien / tong.tongtien * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) : 0}%</small></td>
+                    </tr>`).join('');
+
+            document.getElementById('dtPhieuThu').innerHTML = data.phieuthu.length === 0
+                ? '<tr><td colspan="8" class="text-center text-muted">Không có phiếu thu</td></tr>'
+                : data.phieuthu.map(p => `
+                    <tr>
+                        <td>${escapeHtml(p.sophieu)}</td>
+                        <td>${formatDate(p.createdAt)}</td>
+                        <td>${p.hoso ? escapeHtml(p.hoso.mahoso) : '-'}</td>
+                        <td>${escapeHtml(p.loaihoso)}</td>
+                        <td>${escapeHtml(p.nguoinop)}</td>
+                        <td class="text-end">${p.anphi ? formatMoney(p.anphi) : '-'}</td>
+                        <td class="text-end">${p.tienthihanhan ? formatMoney(p.tienthihanhan) : '-'}</td>
+                        <td class="text-end">${formatMoney(p.tongtien)}${p.phithihanhan != null && p.anphi == null ? ' <small class="text-muted">(phí THA, phiếu cũ)</small>' : ''}</td>
+                    </tr>`).join('');
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không tải được doanh thu');
+        });
+}
+
+function loadDoanhThuThang() {
+    const nam = document.getElementById('dtNam').value;
+    fetch('/baocao/doanh-thu/theo-thang?nam=' + encodeURIComponent(nam))
+        .then(res => res.json())
+        .then(data => {
+            if (!data.thang) return alert(data.message);
+            const lonNhat = Math.max(...data.thang.map(t => t.tongtien));
+            document.getElementById('dtThang').innerHTML = data.thang.map(t => `
+                <tr class="${t.sophieu ? '' : 'text-muted'}">
+                    <td>Tháng ${t.thang}</td>
+                    <td class="text-end">${t.sophieu}</td>
+                    <td class="text-end">${formatMoney(t.anphi)}</td>
+                    <td class="text-end">${formatMoney(t.tienthihanhan)}</td>
+                    <td class="text-end fw-bold">${formatMoney(t.tongtien)}</td>
+                    <td>${thanhTyTrong(t.tongtien, lonNhat)}</td>
+                </tr>`).join('');
+            document.getElementById('dtThangTong').innerHTML = `
+                <tr>
+                    <td>Cả năm ${data.nam}</td>
+                    <td class="text-end">${data.tong.sophieu}</td>
+                    <td class="text-end">${formatMoney(data.tong.anphi)}</td>
+                    <td class="text-end">${formatMoney(data.tong.tienthihanhan)}</td>
+                    <td class="text-end">${formatMoney(data.tong.tongtien)}</td>
+                    <td></td>
+                </tr>`;
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không tải được doanh thu theo tháng');
+        });
+}
+
+loadPhongBan();
+
+</script>
+
+</body>
+</html>

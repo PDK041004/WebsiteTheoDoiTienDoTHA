@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ thống quản lý thi hành án</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                CỤC THI HÀNH ÁN DÂN SỰ TP HẢI PHÒNG
+            </a>
+
+        <div class="ms-auto">
+        <button class="btn btn-light me-2" data-bs-toggle="modal" data-bs-target="#loginModal">Đăng nhập</button>
+        <a href="/tai-khoan/dang-ky" class="btn btn-outline-light">Đăng ký</a>
+        </div>
+        </div>
+    </nav>
+
+    <!-- MENU -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+        <div class="container">
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link active" href="/trang-chu">Trang chủ</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Giới thiệu</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Tra cứu hồ sơ</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Liên hệ</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- BANNER -->
+    <div class="container mt-3">
+        <div class="bg-secondary text-white text-center p-5 rounded">
+            <h2>HỆ THỐNG QUẢN LÝ THI HÀNH ÁN DÂN SỰ</h2>
+            <p>Hỗ trợ quản lý, theo dõi và tra cứu hồ sơ nhanh chóng</p>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="container mt-4">
+        <div class="row">
+
+            <!-- LEFT -->
+            <div class="col-md-8">
+                <h4>Giới thiệu hệ thống</h4>
+                <p>
+                    Hệ thống website quản lý tiến độ thực hiện hồ sơ thi hành án dân sự
+                    giúp nâng cao hiệu quả quản lý, hỗ trợ công chức và người dân
+                    tra cứu thông tin một cách minh bạch và nhanh chóng.
+                </p>
+
+                <div class="card mb-3">
+                    <div class="card-header bg-danger text-white">
+                        Tính năng chính
+                    </div>
+                    <div class="card-body">
+                        <ul>
+                            <li>Quản lý hồ sơ thi hành án</li>
+                            <li>Theo dõi tiến độ xử lý</li>
+                            <li>Tra cứu hồ sơ</li>
+                            <li>Phân công xử lý</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT -->
+            <div class="col-md-4">
+
+                <div class="card mb-3">
+                    <div class="card-header bg-danger text-white">
+                        Văn bản điều hành
+                    </div>
+                    <div class="card-body">
+                        <p>Văn bản trung ương</p>
+                        <p>Văn bản địa phương</p>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header bg-danger text-white">
+                        Thông báo
+                    </div>
+                    <div class="card-body">
+                        <p>Lịch làm việc</p>
+                        <p>Thông báo thi hành án</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        Hỗ trợ
+                    </div>
+                    <div class="card-body">
+                        <p>Đường dây nóng: 02433.xxx.xxx</p>
+                        <p>Hướng dẫn sử dụng</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-dark text-white text-center p-3 mt-4">
+        © 2026 - Hệ thống quản lý thi hành án dân sự Hải Phòng
+    </footer>
+
+    <!-- ================= LOGIN MODAL (3 bước: mật khẩu -> OTP -> đổi mật khẩu lần đầu) ================= -->
+    <div class="modal fade" id="loginModal">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="loginTitle">Đăng nhập</h5>
+                    <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div id="loginMsg" class="alert py-2 small d-none"></div>
+
+                    <!-- Bước 1: tên đăng nhập + mật khẩu -->
+                    <form id="loginStep1" onsubmit="login(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Tên đăng nhập</label>
+                            <input type="text" id="user" class="form-control" autocomplete="username" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label">Mật khẩu</label>
+                            <div class="input-group">
+                                <input type="password" id="pass" class="form-control" autocomplete="current-password" required>
+                                <button type="button" class="btn btn-outline-secondary" onclick="togglePass('pass', this)">Hiện</button>
+                            </div>
+                        </div>
+
+                        <div class="text-end mb-3">
+                            <a href="#" class="text-danger small" onclick="openForgot(event)">Quên mật khẩu?</a>
+                        </div>
+
+                        <button class="btn btn-danger w-100">Đăng nhập</button>
+
+                        <div class="text-center mt-3 small">
+                            <span>Chưa có tài khoản? </span>
+                            <a href="/tai-khoan/dang-ky" class="text-danger">Gửi yêu cầu cấp tài khoản</a>
+                        </div>
+                    </form>
+
+                    <!-- Bước 2: OTP -->
+                    <form id="loginStep2" class="d-none" onsubmit="verifyOTP(event)">
+                        <p class="small text-muted mb-2" id="loginOtpHint"></p>
+                        <div class="mb-3">
+                            <label class="form-label">Mã OTP</label>
+                            <input type="text" id="otp" class="form-control text-center fs-5" maxlength="6"
+                                   inputmode="numeric" autocomplete="one-time-code" required>
+                        </div>
+                        <button class="btn btn-danger w-100">Xác thực</button>
+                        <div class="d-flex justify-content-between mt-3 small">
+                            <a href="#" class="text-secondary" onclick="resetLogin(event)">← Quay lại</a>
+                            <button type="button" class="btn btn-link btn-sm p-0 text-danger" id="loginResend" onclick="login(event)">Gửi lại mã</button>
+                        </div>
+                    </form>
+
+                    <!-- Bước 3: đổi mật khẩu lần đầu -->
+                    <form id="loginStep3" class="d-none" onsubmit="doiMatKhauLanDau(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Mật khẩu mới</label>
+                            <div class="input-group">
+                                <input type="password" id="firstPass" class="form-control" autocomplete="new-password" required>
+                                <button type="button" class="btn btn-outline-secondary" onclick="togglePass('firstPass', this)">Hiện</button>
+                            </div>
+                            <div class="form-text">Ít nhất 8 ký tự, có cả chữ và số.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nhập lại mật khẩu mới</label>
+                            <input type="password" id="firstPass2" class="form-control" autocomplete="new-password" required>
+                        </div>
+                        <button class="btn btn-danger w-100">Đổi mật khẩu & vào hệ thống</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= FORGOT PASSWORD MODAL (2 bước: gửi OTP -> đặt mật khẩu mới) ================= -->
+    <div class="modal fade" id="forgotModal">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Quên mật khẩu</h5>
+                    <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <!-- Thanh bước -->
+                    <div class="d-flex mb-3 small text-center">
+                        <div class="flex-fill border-bottom border-3 pb-1" id="fStepBar1">1. Xác minh tài khoản</div>
+                        <div class="flex-fill border-bottom border-3 pb-1" id="fStepBar2">2. Đặt mật khẩu mới</div>
+                    </div>
+
+                    <div id="forgotMsg" class="alert py-2 small d-none"></div>
+
+                    <!-- Bước 1 -->
+                    <form id="forgotStep1" onsubmit="forgotSendOTP(event)">
+                        <p class="small text-muted">Nhập tên đăng nhập và số điện thoại đã đăng ký. Mã OTP sẽ được gửi qua SMS.</p>
+                        <div class="mb-3">
+                            <label class="form-label">Tên đăng nhập</label>
+                            <input type="text" id="fUser" class="form-control" autocomplete="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Số điện thoại</label>
+                            <input type="tel" id="fPhone" class="form-control" maxlength="10" inputmode="numeric"
+                                   pattern="0\d{9}" title="10 chữ số, bắt đầu bằng 0" required>
+                        </div>
+                        <button class="btn btn-danger w-100">Gửi mã OTP</button>
+                    </form>
+
+                    <!-- Bước 2 -->
+                    <form id="forgotStep2" class="d-none" onsubmit="forgotReset(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Mã OTP</label>
+                            <input type="text" id="fOtp" class="form-control text-center fs-5" maxlength="6"
+                                   inputmode="numeric" autocomplete="one-time-code" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mật khẩu mới</label>
+                            <div class="input-group">
+                                <input type="password" id="fPass" class="form-control" autocomplete="new-password" required>
+                                <button type="button" class="btn btn-outline-secondary" onclick="togglePass('fPass', this)">Hiện</button>
+                            </div>
+                            <div class="form-text">Ít nhất 8 ký tự, có cả chữ và số.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nhập lại mật khẩu mới</label>
+                            <input type="password" id="fPass2" class="form-control" autocomplete="new-password" required>
+                        </div>
+                        <button class="btn btn-danger w-100">Đặt lại mật khẩu</button>
+                        <div class="d-flex justify-content-between mt-3 small">
+                            <a href="#" class="text-secondary" onclick="forgotBack(event)">← Đổi thông tin</a>
+                            <button type="button" class="btn btn-link btn-sm p-0 text-danger" id="forgotResend" onclick="forgotSendOTP(event)">Gửi lại mã</button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-3 small">
+                        <a href="#" class="text-danger" onclick="backToLogin(event)">Quay lại đăng nhập</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const $ = id => document.getElementById(id);
+        const RESEND_SECONDS = 30;
+        let changeToken = "";   // phiếu đổi mật khẩu lần đầu, server trả sau bước OTP
+
+        /* ---------- Tiện ích chung ---------- */
+        function showMsg(boxId, text, type = "danger") {
+            const box = $(boxId);
+            box.className = `alert alert-${type} py-2 small`;
+            box.textContent = text;
+        }
+        function hideMsg(boxId) { $(boxId).className = "alert py-2 small d-none"; }
+
+        function showStep(prefix, n, total) {
+            for (let i = 1; i <= total; i++) $(prefix + i).classList.toggle("d-none", i !== n);
+        }
+
+        function togglePass(id, btn) {
+            const input = $(id);
+            input.type = input.type === "password" ? "text" : "password";
+            btn.textContent = input.type === "password" ? "Hiện" : "Ẩn";
+        }
+
+        // Kiểm tra giống server: >= 8 ký tự, có chữ và số
+        function checkPassword(p, p2) {
+            if (p.length < 8) return "Mật khẩu phải có ít nhất 8 ký tự.";
+            if (!/[A-Za-z]/.test(p) || !/\d/.test(p)) return "Mật khẩu phải có cả chữ và số.";
+            if (p !== p2) return "Mật khẩu nhập lại không khớp.";
+            return null;
+        }
+
+        // Khóa nút "Gửi lại mã" trong 30 giây
+        const timers = {};
+        function startCountdown(btnId) {
+            const btn = $(btnId);
+            let left = RESEND_SECONDS;
+            clearInterval(timers[btnId]);
+            btn.disabled = true;
+            btn.textContent = `Gửi lại mã (${left}s)`;
+            timers[btnId] = setInterval(() => {
+                left--;
+                if (left <= 0) {
+                    clearInterval(timers[btnId]);
+                    btn.disabled = false;
+                    btn.textContent = "Gửi lại mã";
+                } else btn.textContent = `Gửi lại mã (${left}s)`;
+            }, 1000);
+        }
+
+        async function postJSON(url, data) {
+            const res = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify(data)
+            });
+            const obj = await res.json().catch(() => ({}));
+            return { ok: res.ok, obj };
+        }
+
+        /* ---------- Đăng nhập ---------- */
+        async function login(e) {
+            e.preventDefault();
+            hideMsg("loginMsg");
+            try {
+                const { ok, obj } = await postJSON("/xac-thuc/dang-nhap", {
+                    userName: $("user").value.trim(),
+                    password: $("pass").value
+                });
+                if (!ok || !obj.requireOTP) { showMsg("loginMsg", obj.message || "Đăng nhập thất bại."); return; }
+
+                $("loginOtpHint").textContent = obj.message;
+                $("otp").value = "";
+                showStep("loginStep", 2, 3);
+                startCountdown("loginResend");
+                $("otp").focus();
+            } catch (err) {
+                console.error(err);
+                showMsg("loginMsg", "Lỗi kết nối tới máy chủ.");
+            }
+        }
+
+        function resetLogin(e) {
+            if (e) e.preventDefault();
+            hideMsg("loginMsg");
+            $("loginTitle").textContent = "Đăng nhập";
+            $("pass").value = "";
+            $("otp").value = "";
+            showStep("loginStep", 1, 3);
+        }
+
+        function goToDashboard(obj) {
+            // Lưu tài khoản đang đăng nhập cho các trang công chức, chấp hành viên, người dân
+            if (obj.account) localStorage.setItem("account", JSON.stringify(obj.account));
+            if (obj.role === 3) location = "/tai-khoan";
+            else if (obj.role === 2) location = "congchuc.html";
+            else if (obj.role === 1) location = "/thi-hanh-an";
+            else location = "/ban-an";
+        }
+
+        async function verifyOTP(e) {
+            e.preventDefault();
+            hideMsg("loginMsg");
+            try {
+                const { ok, obj } = await postJSON("/xac-thuc/otp", {
+                    userName: $("user").value.trim(),
+                    otp: $("otp").value.trim()
+                });
+                if (!ok) { showMsg("loginMsg", obj.message || "Mã OTP không đúng."); return; }
+
+                // Lần đầu đăng nhập bằng mật khẩu được cấp: phải đổi mật khẩu
+                if (obj.requirePasswordChange) {
+                    changeToken = obj.changeToken;
+                    $("loginTitle").textContent = "Đặt mật khẩu mới";
+                    showMsg("loginMsg", obj.message, "warning");
+                    showStep("loginStep", 3, 3);
+                    $("firstPass").focus();
+                    return;
+                }
+
+                goToDashboard(obj);
+            } catch (err) {
+                console.error(err);
+                showMsg("loginMsg", "Lỗi kết nối tới máy chủ.");
+            }
+        }
+
+        async function doiMatKhauLanDau(e) {
+            e.preventDefault();
+            const loi = checkPassword($("firstPass").value, $("firstPass2").value);
+            if (loi) { showMsg("loginMsg", loi); return; }
+
+            try {
+                const { ok, obj } = await postJSON("/xac-thuc/doi-mat-khau-lan-dau", {
+                    changeToken,
+                    newPassword: $("firstPass").value
+                });
+                if (!ok) {
+                    showMsg("loginMsg", obj.message || "Đổi mật khẩu thất bại.");
+                    if (/hết hạn|đăng nhập lại/.test(obj.message || "")) setTimeout(resetLogin, 1500);
+                    return;
+                }
+                showMsg("loginMsg", obj.message, "success");
+                setTimeout(() => goToDashboard(obj), 800);
+            } catch (err) {
+                console.error(err);
+                showMsg("loginMsg", "Lỗi kết nối tới máy chủ.");
+            }
+        }
+
+        // Đóng modal đăng nhập thì lần mở sau bắt đầu lại từ bước 1
+        $("loginModal").addEventListener("hidden.bs.modal", () => resetLogin());
+
+        /* ---------- Quên mật khẩu ---------- */
+        function setForgotStep(n) {
+            showStep("forgotStep", n, 2);
+            $("fStepBar1").classList.toggle("border-danger", n >= 1);
+            $("fStepBar2").classList.toggle("border-danger", n >= 2);
+            $("fStepBar1").classList.toggle("fw-bold", n === 1);
+            $("fStepBar2").classList.toggle("fw-bold", n === 2);
+        }
+
+        function openForgot(e) {
+            e.preventDefault();
+            $("fUser").value = $("user").value.trim();   // điền sẵn nếu đã gõ ở ô đăng nhập
+            hideMsg("forgotMsg");
+            setForgotStep(1);
+            bootstrap.Modal.getOrCreateInstance($("loginModal")).hide();
+            bootstrap.Modal.getOrCreateInstance($("forgotModal")).show();
+        }
+
+        function backToLogin(e) {
+            e.preventDefault();
+            bootstrap.Modal.getOrCreateInstance($("forgotModal")).hide();
+            bootstrap.Modal.getOrCreateInstance($("loginModal")).show();
+        }
+
+        function forgotBack(e) {
+            e.preventDefault();
+            hideMsg("forgotMsg");
+            setForgotStep(1);
+        }
+
+        async function forgotSendOTP(e) {
+            e.preventDefault();
+            hideMsg("forgotMsg");
+            try {
+                const { ok, obj } = await postJSON("/xac-thuc/quen-mat-khau/gui-otp", {
+                    userName: $("fUser").value.trim(),
+                    phoneNumber: $("fPhone").value.trim()
+                });
+                if (!ok) { showMsg("forgotMsg", obj.message || "Không gửi được mã OTP."); return; }
+
+                showMsg("forgotMsg", obj.message, "info");
+                ["fOtp", "fPass", "fPass2"].forEach(id => $(id).value = "");
+                setForgotStep(2);
+                startCountdown("forgotResend");
+                $("fOtp").focus();
+            } catch (err) {
+                console.error(err);
+                showMsg("forgotMsg", "Lỗi kết nối tới máy chủ.");
+            }
+        }
+
+        async function forgotReset(e) {
+            e.preventDefault();
+            const loi = checkPassword($("fPass").value, $("fPass2").value);
+            if (loi) { showMsg("forgotMsg", loi); return; }
+
+            try {
+                const { ok, obj } = await postJSON("/xac-thuc/quen-mat-khau/dat-lai", {
+                    userName: $("fUser").value.trim(),
+                    otp: $("fOtp").value.trim(),
+                    newPassword: $("fPass").value
+                });
+                if (!ok) { showMsg("forgotMsg", obj.message || "Đặt lại mật khẩu thất bại."); return; }
+
+                // Xong: quay về đăng nhập, điền sẵn tên đăng nhập
+                const userName = $("fUser").value.trim();
+                bootstrap.Modal.getOrCreateInstance($("forgotModal")).hide();
+                resetLogin();
+                $("user").value = userName;
+                showMsg("loginMsg", obj.message, "success");
+                bootstrap.Modal.getOrCreateInstance($("loginModal")).show();
+            } catch (err) {
+                console.error(err);
+                showMsg("forgotMsg", "Lỗi kết nối tới máy chủ.");
+            }
+        }
+    </script>
+</body>
+</html>
