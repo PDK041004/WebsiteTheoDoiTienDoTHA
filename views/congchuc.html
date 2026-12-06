@@ -3,36 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <title>Công Chức</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/img/bieutuong.svg" type="image/svg+xml">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="/css/giaodien.css" rel="stylesheet">
 
-<style>
-.sidebar {
-    height: 100vh;
-    background: #343a40;
-    color: white;
-}
-.sidebar a {
-    color: white;
-    display: block;
-    padding: 10px;
-    text-decoration: none;
-}
-.sidebar a:hover {
-    background: #dc3545;
-}
-</style>
+<script src="/js/phien.js"></script>
+<script src="/js/loaihoso.js"></script>
 </head>
 
 <body>
+<!-- THANH TIÊU ĐỀ -->
+<header class="tha-appbar">
+    <div class="container-fluid px-4 d-flex flex-wrap align-items-center gap-3">
+        <a class="tha-brand" href="/congchuc.html">
+            <img src="/img/bieutuong.svg" alt="Biểu tượng">
+            <span>
+                <span class="tha-brand-phu">Cục Thi hành án dân sự TP Hải Phòng</span>
+                <span class="tha-brand-ten">Hệ thống quản lý thi hành án <span class="tha-vaitro">Công chức</span></span>
+            </span>
+        </a>
+        <span class="ms-auto tha-xinchao">Xin chào, <strong id="thaTen"></strong></span>
+    </div>
+</header>
+
 <div class="container-fluid">
 <div class="row">
 
     <!-- SIDEBAR -->
     <div class="col-md-2 sidebar">
-        <h5 class="text-center mt-3">MENU</h5>
+        <h5>Chức năng</h5>
         <a href="#" onclick="showSection('phongban')">Quản lý phòng ban</a>
         <a href="#" onclick="showSection('phancong')">Phân công xử lý</a>
         <a href="#" onclick="showSection('xacnhan')">Xác nhận hồ sơ</a>
+        <a href="#" onclick="showSection('danhmuc')">Danh mục hồ sơ</a>
         <a href="#" onclick="showSection('baocao')">Báo cáo</a>
         <a href="#" onclick="showSection('thongke')">Thống kê</a>
         <a href="#" onclick="showSection('doanhthu')">Doanh thu</a>
@@ -43,8 +47,9 @@
     <!-- CONTENT -->
     <div class="col-md-10">
 
-        <div class="bg-danger text-white p-3">
-            <h4>Hệ thống quản lý thi hành án dân sự</h4>
+        <div class="tha-pagehead">
+            <div class="tha-duongdan">Trang chủ / Công chức</div>
+            <h4 id="thaTieuDeMuc">Quản lý phòng ban</h4>
         </div>
 
         <div class="p-4">
@@ -399,6 +404,63 @@
                 </div>
             </div>
 
+            <!-- DANH MỤC HỒ SƠ -->
+            <div id="danhmuc" class="section" style="display:none">
+                <div class="card mb-3">
+                    <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                        <span>Danh mục hồ sơ</span>
+                        <span>
+                            <button class="btn btn-outline-light btn-sm" onclick="taoDanhMucMau()">Thêm danh mục mẫu</button>
+                            <button class="btn btn-light btn-sm" onclick="openDanhMucForm()">+ Thêm danh mục</button>
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Tên danh mục</th>
+                                    <th>Mô tả</th>
+                                    <th class="text-end">Số hồ sơ</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="danhmucTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-danger text-white">Phân loại hồ sơ vào danh mục</div>
+                    <div class="card-body">
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-5">
+                                <input type="text" id="dmTimKiem" class="form-control" placeholder="🔍 Tìm theo mã hồ sơ / tên người dân"
+                                       oninput="renderHoSoDanhMuc()">
+                            </div>
+                            <div class="col-md-4">
+                                <select id="dmLoc" class="form-select" onchange="renderHoSoDanhMuc()"></select>
+                            </div>
+                            <div class="col-md-3 form-check d-flex align-items-center ps-5">
+                                <input class="form-check-input me-2" type="checkbox" id="dmAnHuy" checked onchange="renderHoSoDanhMuc()">
+                                <label class="form-check-label" for="dmAnHuy">Ẩn hồ sơ đã hủy</label>
+                            </div>
+                        </div>
+                        <table class="table table-bordered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Mã hồ sơ</th>
+                                    <th>Người dân</th>
+                                    <th>Loại hồ sơ</th>
+                                    <th>Trạng thái</th>
+                                    <th style="width:280px">Danh mục</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dmHoSoTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
     </div>
@@ -428,6 +490,34 @@
                     <label for="apGhichu">Ghi chú</label>
                     <input type="text" id="apGhichu" class="form-control" placeholder="VD: Căn cứ Nghị quyết ...">
                 </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button class="btn btn-danger">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL THÊM / SỬA DANH MỤC HỒ SƠ -->
+<div class="modal fade" id="danhmucModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" onsubmit="saveDanhMuc(event)">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="dmModalTitle">Thêm danh mục</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label for="dmTen">Tên danh mục</label>
+                    <input type="text" id="dmTen" class="form-control" required maxlength="100"
+                           placeholder="VD: Thi hành án theo đơn yêu cầu">
+                </div>
+                <div class="mb-2">
+                    <label for="dmMota">Mô tả</label>
+                    <textarea id="dmMota" class="form-control" rows="2" maxlength="500"></textarea>
+                </div>
+                <div class="form-text">Đổi tên danh mục thì các hồ sơ thuộc danh mục cũng được đổi theo.</div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
@@ -482,7 +572,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button class="btn btn-secondary me-auto" data-bs-dismiss="modal">Đóng</button>
+                <button id="btnHuyHoSo" class="btn btn-outline-danger" onclick="huyHoSo()">Hủy hồ sơ</button>
                 <button id="btnBoSung" class="btn btn-warning" onclick="requestSupplement()">Yêu cầu bổ sung</button>
                 <button id="btnXacNhan" class="btn btn-success" onclick="confirmHoSo()">Xác nhận đủ điều kiện</button>
             </div>
@@ -651,6 +742,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/doimatkhau.js"></script>
+<script src="/js/giaodien.js"></script>
 
 <script>
 /* ================== Tài khoản đang đăng nhập ================== */
@@ -688,6 +780,7 @@ function showSection(id) {
     if (id === 'thongke') loadThongKe();
     if (id === 'doanhthu') openDoanhThu();
     if (id === 'anphi') loadAnPhi().then(renderAnPhi);
+    if (id === 'danhmuc') loadDanhMucSection();
 }
 
 function escapeHtml(text) {
@@ -997,6 +1090,193 @@ function requestSupplement() {
     })
         .then(res => res.json())
         .then(obj => closeHoSoModal(obj.message))
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        });
+}
+
+/* ================== Hủy hồ sơ (không đủ điều kiện thụ lý) ================== */
+function huyHoSo() {
+    if (!currentHoSo) return;
+    const lydo = prompt(`Lý do hủy hồ sơ của ${currentHoSo.tennguoi}? (sẽ gửi SMS và hiện cho người dân)`, '');
+    if (lydo === null) return;
+    if (!lydo.trim()) return alert('Vui lòng nhập lý do hủy hồ sơ');
+    if (!confirm('Hồ sơ đã hủy không khôi phục được. Tiếp tục?')) return;
+
+    fetch(`/hoso/${currentHoSo._id}/huy`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lydo: lydo.trim() })
+    })
+        .then(res => res.json())
+        .then(obj => {
+            if (obj.code !== 200) return alert(obj.message);
+            closeHoSoModal(obj.message);
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        });
+}
+
+/* ================== Danh mục hồ sơ ================== */
+let danhmucData = { danhmuc: [], chuaPhanLoai: 0, macDinh: 'Chưa phân loại' };
+let dmHoSoList = [];
+let editingDanhMucId = null;
+
+function loadDanhMucSection() {
+    return Promise.all([
+        fetch('/danhmuc').then(res => res.json()),
+        fetch('/hoso').then(res => res.json())
+    ])
+        .then(([dm, hoso]) => {
+            if (!Array.isArray(dm.danhmuc)) return alert(dm.message || 'Không tải được danh mục');
+            danhmucData = dm;
+            dmHoSoList = Array.isArray(hoso) ? hoso : [];
+            renderDanhMuc();
+            renderHoSoDanhMuc();
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không tải được danh mục hồ sơ');
+        });
+}
+
+function renderDanhMuc() {
+    const rows = danhmucData.danhmuc.map(d => `
+        <tr>
+            <td>${escapeHtml(d.ten)}</td>
+            <td>${escapeHtml(d.mota)}</td>
+            <td class="text-end">${d.sohoso}</td>
+            <td class="text-nowrap">
+                <button class="btn btn-warning btn-sm" onclick="openDanhMucForm('${d._id}')">Sửa</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteDanhMuc('${d._id}')">Xóa</button>
+            </td>
+        </tr>`);
+    rows.push(`
+        <tr class="text-muted">
+            <td>${escapeHtml(danhmucData.macDinh)}</td>
+            <td>Hồ sơ chưa được phân loại</td>
+            <td class="text-end">${danhmucData.chuaPhanLoai}</td>
+            <td></td>
+        </tr>`);
+    document.getElementById('danhmucTable').innerHTML = rows.join('');
+
+    // Ô lọc theo danh mục (giữ lựa chọn đang chọn)
+    const loc = document.getElementById('dmLoc');
+    const dangChon = loc.value;
+    const tenDanhMuc = [...danhmucData.danhmuc.map(d => d.ten), danhmucData.macDinh];
+    loc.innerHTML = '<option value="">-- Tất cả danh mục --</option>'
+        + tenDanhMuc.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+    loc.value = tenDanhMuc.includes(dangChon) ? dangChon : '';
+}
+
+function renderHoSoDanhMuc() {
+    const tuKhoa = document.getElementById('dmTimKiem').value.trim().toLowerCase();
+    const loc = document.getElementById('dmLoc').value;
+    const anHuy = document.getElementById('dmAnHuy').checked;
+    const tenDanhMuc = [...danhmucData.danhmuc.map(d => d.ten), danhmucData.macDinh];
+
+    const list = dmHoSoList.filter(hs =>
+        (!anHuy || hs.trangthai !== 'Đã hủy')
+        && (!loc || (hs.danhmuc || danhmucData.macDinh) === loc)
+        && (!tuKhoa || (hs.mahoso || '').toLowerCase().includes(tuKhoa) || (hs.tennguoi || '').toLowerCase().includes(tuKhoa)));
+
+    const tbody = document.getElementById('dmHoSoTable');
+    if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Không có hồ sơ nào</td></tr>';
+        return;
+    }
+    tbody.innerHTML = list.map(hs => {
+        const hienTai = hs.danhmuc || danhmucData.macDinh;
+        // Danh mục cũ không còn trong danh sách vẫn hiện để không mất thông tin
+        const luaChon = tenDanhMuc.includes(hienTai) ? tenDanhMuc : [...tenDanhMuc, hienTai];
+        return `
+            <tr>
+                <td>${hs.mahoso ? escapeHtml(hs.mahoso) : '<span class="text-muted">Chưa có mã</span>'}</td>
+                <td>${escapeHtml(hs.tennguoi)}</td>
+                <td>${escapeHtml(hs.loaihoso)}</td>
+                <td>${escapeHtml(hs.trangthai)}</td>
+                <td>
+                    <select class="form-select form-select-sm" onchange="capNhatDanhMuc('${hs._id}', this)">
+                        ${luaChon.map(t => `<option value="${escapeHtml(t)}" ${t === hienTai ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
+                    </select>
+                </td>
+            </tr>`;
+    }).join('');
+}
+
+function capNhatDanhMuc(hosoId, select) {
+    const hs = dmHoSoList.find(h => h._id === hosoId);
+    const cu = hs ? (hs.danhmuc || danhmucData.macDinh) : '';
+    fetch(`/hoso/${hosoId}/danh-muc`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ danhmuc: select.value })
+    })
+        .then(res => res.json())
+        .then(obj => {
+            if (obj.code !== 200) {
+                alert(obj.message);
+                select.value = cu;   // trả lại lựa chọn cũ
+                return;
+            }
+            loadDanhMucSection();   // cập nhật số hồ sơ của từng danh mục
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+            select.value = cu;
+        });
+}
+
+function openDanhMucForm(id) {
+    const d = danhmucData.danhmuc.find(x => x._id === id);
+    editingDanhMucId = d ? d._id : null;
+    document.getElementById('dmModalTitle').innerText = d ? 'Sửa danh mục' : 'Thêm danh mục';
+    document.getElementById('dmTen').value = d ? d.ten : '';
+    document.getElementById('dmMota').value = d ? d.mota : '';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('danhmucModal')).show();
+}
+
+function saveDanhMuc(e) {
+    e.preventDefault();
+    fetch(editingDanhMucId ? `/danhmuc/${editingDanhMucId}` : '/danhmuc', {
+        method: editingDanhMucId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            ten: document.getElementById('dmTen').value.trim(),
+            mota: document.getElementById('dmMota').value.trim()
+        })
+    })
+        .then(res => res.json())
+        .then(obj => handleResult(obj, () => {
+            bootstrap.Modal.getInstance(document.getElementById('danhmucModal')).hide();
+            loadDanhMucSection();
+        }))
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        });
+}
+
+function deleteDanhMuc(id) {
+    const d = danhmucData.danhmuc.find(x => x._id === id);
+    if (!d || !confirm(`Xóa danh mục "${d.ten}"?`)) return;
+    fetch(`/danhmuc/${id}`, { method: 'DELETE' })
+        .then(res => res.json())
+        .then(obj => handleResult(obj, loadDanhMucSection))
+        .catch(err => {
+            console.error(err);
+            alert('Không kết nối được server');
+        });
+}
+
+function taoDanhMucMau() {
+    fetch('/danhmuc/mau', { method: 'POST' })
+        .then(res => res.json())
+        .then(obj => handleResult(obj, loadDanhMucSection))
         .catch(err => {
             console.error(err);
             alert('Không kết nối được server');
@@ -1607,11 +1887,7 @@ function loadThongKe() {
 }
 
 /* ================== Bảng án phí ================== */
-// Loại hồ sơ người dân chọn được khi gửi hồ sơ, dùng để gợi ý khi thêm án phí
-const LOAI_HO_SO = [
-    "Dân sự", "Kinh doanh thương mại", "Hình sự", "Lao động", "Trọng tải thương mại",
-    "Phá sản", "Hành chính", "Vụ việc cạnh tranh", "Tín dụng ngân hàng", "Biện pháp khẩn cấp tạm thời"
-];
+// LOAI_HO_SO (loại hồ sơ người dân chọn khi gửi hồ sơ) lấy từ /js/loaihoso.js, dùng để gợi ý khi thêm án phí
 let anphiList = [];
 let editingAnPhiId = null;
 

@@ -120,7 +120,8 @@
         if (logoutBtn.tagName === "A") btn.href = "#";
         if (logoutBtn.tagName === "BUTTON") btn.type = "button";
         // Nút trên thanh header nằm sát nhau: thêm khoảng cách
-        if (logoutBtn.classList.contains("btn") && !logoutBtn.parentElement.classList.contains("gap-3")) btn.classList.add("me-2");
+        const coGap = [...logoutBtn.parentElement.classList].some(c => c.startsWith("gap-"));
+        if (logoutBtn.classList.contains("btn") && !coGap) btn.classList.add("me-2");
         btn.textContent = "Đổi mật khẩu";
         btn.style.cursor = "pointer";
         btn.addEventListener("click", openModal);

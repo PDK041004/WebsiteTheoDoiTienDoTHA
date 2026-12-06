@@ -60,7 +60,7 @@ const duyetYeuCau = async (req, res) => {
       // Khóa yêu cầu trước khi tạo tài khoản để hai admin bấm cùng lúc không tạo hai tài khoản
       const khoa = await YeuCauTaiKhoan.findOneAndUpdate(
          { _id: yeuCau._id, trangthai: "cho_duyet" },
-         { trangthai: "da_cap", nguoixuly: req.adminId || null, xulyLuc: new Date() },
+         { trangthai: "da_cap", nguoixuly: req.account._id, xulyLuc: new Date() },
          { returnDocument: "after" }
       );
       if (!khoa) return res.status(409).json({ message: "Yêu cầu này đã được xử lý." });
@@ -115,7 +115,7 @@ const tuChoiYeuCau = async (req, res) => {
    try {
       const yeuCau = await YeuCauTaiKhoan.findOneAndUpdate(
          { _id: req.params.id, trangthai: "cho_duyet" },
-         { trangthai: "tu_choi", lydo, nguoixuly: req.adminId || null, xulyLuc: new Date() },
+         { trangthai: "tu_choi", lydo, nguoixuly: req.account._id, xulyLuc: new Date() },
          { returnDocument: "after" }
       );
       if (!yeuCau) return res.status(404).json({ message: "Không tìm thấy yêu cầu đang chờ duyệt." });

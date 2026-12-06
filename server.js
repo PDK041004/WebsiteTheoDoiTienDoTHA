@@ -5,10 +5,7 @@ const app = express();
 const credentials = require(path.join(__dirname, "middlewares", "credentials"));
 const cors = require("cors");
 const corsOptions = require(path.join(__dirname, "configs", "corsOptions"));
-const verifyJWT = require(path.join(__dirname, "middlewares", "verifyJWT.js"));
 const cookieParser = require("cookie-parser");
-const jwt = require("jsonwebtoken");
-const Account = require(path.join(__dirname, "models", "Account"));
 const mongoose = require("mongoose");
 const connection = require(path.join(__dirname, "configs", "database"));
 const port = 3000;
@@ -22,42 +19,25 @@ app.use(cors(corsOptions));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(cookieParser());
-/* ================== Chỉ admin (role 3) được vào các trang quản trị ================== */
-const requireAdmin = async (req, res, next) => {
-    try {
-        const token = req.cookies?.jwt;
-        let account = null;
+/* ================== Phân quyền theo vai trò ================== */
+// 0: người dân, 1: chấp hành viên, 2: công chức, 3: quản trị
+const { ROLES, requireRole, requirePage } = require(path.join(__dirname, "middlewares", "requireRole"));
+const uploadsGuard = require(path.join(__dirname, "middlewares", "uploadsGuard"));
+const { NGUOI_DAN, CHAP_HANH_VIEN, CONG_CHUC, ADMIN } = ROLES;
 
-        if (token) {
-            try {
-                jwt.verify(token, process.env.REFRESH_TOKEN);   // đúng chữ ký và còn hạn
-                account = await Account.findOne({ refreshToken: token }).select("role").lean();
-            } catch (err) {
-                account = null;
-            }
-        }
+// Trang HTML: chưa đăng nhập về trang chủ, sai vai trò về trang của mình
+app.get(["/ban-an", "/nguoidan.html"], requirePage(NGUOI_DAN));
+app.get(["/thi-hanh-an", "/chaphanhvien.html"], requirePage(CHAP_HANH_VIEN));
+app.get("/congchuc.html", requirePage(CONG_CHUC, ADMIN));   // admin được vào xem như trước
+app.get(["/tai-khoan", "/taikhoan.html", "/bao-cao", "/baocao.html", "/doanh-thu", "/doanhthu.html"], requirePage(ADMIN));
 
-        if (account && account.role === 3) {
-            req.adminId = account._id;   // ghi lại admin nào xử lý (vd: duyệt yêu cầu cấp tài khoản)
-            return next();
-        }
+// API của admin (quản lý tài khoản, duyệt yêu cầu, sao lưu, báo cáo chỉ xem)
+app.use(["/tai-khoan/api", "/bao-cao/api", "/doanh-thu/api"], requireRole(ADMIN));
 
-        // API trả JSON, còn trang HTML thì đưa về trang chủ
-        if (req.originalUrl.includes("/api")) {
-            return res.status(403).json({ message: "Chỉ admin mới được truy cập." });
-        }
-        return res.redirect("/trang-chu");
-    } catch (error) {
-        return res.status(500).json({ message: error.message });
-    }
-};
-
-app.get("/tai-khoan", requireAdmin);                                 // trang quản lý tài khoản
-app.use("/tai-khoan/api", requireAdmin);                             // API quản lý tài khoản
-app.use(["/bao-cao", "/doanh-thu"], requireAdmin);                   // báo cáo hồ sơ, doanh thu (admin chỉ xem)
-app.use(["/taikhoan.html", "/baocao.html", "/doanhthu.html"], requireAdmin); // mở thẳng file HTML
 app.use("/", express.static(path.join(__dirname, "views")));
-app.use("/uploads", express.static(path.join(__dirname, "uploads"))); // File bản án người dân gửi
+// File bản án: phải đăng nhập; người dân chỉ mở được file trong hồ sơ của mình
+app.use("/uploads", requireRole(NGUOI_DAN, CHAP_HANH_VIEN, CONG_CHUC, ADMIN), uploadsGuard,
+    express.static(path.join(__dirname, "uploads")));
 
 /* ================== Đường dẫn ================== */
 app.use("/", require(path.join(__dirname, "routes", "root"))); //Trang chủ
@@ -69,7 +49,6 @@ app.use("/refresh", require(path.join(__dirname, "routes", "api", "refresh"))); 
 
 app.use("/dang-xuat", require(path.join(__dirname, "routes", "api", "signout"))); //Đăng xuất
 
-// app.use(verifyJWT); //Middleware xác thực JWT cho các route phía dưới
 
 app.use("/tai-khoan", require(path.join(__dirname, "routes", "api", "accounts"))); //Quản lý tài khoản
 
@@ -93,6 +72,8 @@ app.use("/thongbao", require(path.join(__dirname, "routes", "api", "thongbao")))
 app.use("/baocao", require(path.join(__dirname, "routes", "api", "baocao"))); //Báo cáo, phiếu thu, doanh thu (công chức)
 
 app.use("/anphi", require(path.join(__dirname, "routes", "api", "anphi"))); //Bảng án phí
+
+app.use("/danhmuc", require(path.join(__dirname, "routes", "api", "danhmuc"))); //Danh mục hồ sơ (công chức phân loại)
 
 app.all("{*any}", (req, res) => {
     res.status(404);

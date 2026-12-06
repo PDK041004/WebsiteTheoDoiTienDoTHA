@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <title>Người dân - Quản lý hồ sơ</title>
 
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/img/bieutuong.svg" type="image/svg+xml">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="/css/giaodien.css" rel="stylesheet">
 
 <style>
 /* Các bước tiến độ */
@@ -46,22 +49,30 @@
     font-weight: normal;
 }
 </style>
+<script src="/js/phien.js"></script>
+<script src="/js/loaihoso.js"></script>
 </head>
 
 <body>
 
 <!-- HEADER -->
-<nav class="navbar navbar-dark bg-danger">
-    <div class="container">
-        <span class="navbar-brand">CỔNG DỊCH VỤ NGƯỜI DÂN</span>
-        <div class="ms-auto d-flex align-items-center gap-3">
-            <span class="text-white">Xin chào, <strong id="tenTaiKhoan"></strong></span>
-            <button class="btn btn-outline-light" onclick="logout()">Đăng xuất</button>
+<header class="tha-appbar">
+    <div class="container d-flex flex-wrap align-items-center gap-3">
+        <a class="tha-brand" href="/ban-an">
+            <img src="/img/bieutuong.svg" alt="Biểu tượng">
+            <span>
+                <span class="tha-brand-phu">Cục Thi hành án dân sự TP Hải Phòng</span>
+                <span class="tha-brand-ten">Cổng dịch vụ người dân</span>
+            </span>
+        </a>
+        <div class="ms-auto d-flex flex-wrap align-items-center gap-2">
+            <span class="tha-xinchao me-2">Xin chào, <strong id="tenTaiKhoan"></strong></span>
+            <button class="btn btn-tha-trang btn-sm" onclick="logout()">Đăng xuất</button>
         </div>
     </div>
-</nav>
+</header>
 
-<div class="container mt-4">
+<div class="container tha-main">
 
     <!-- TABS -->
     <ul class="nav nav-tabs" id="myTab">
@@ -286,6 +297,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/doimatkhau.js"></script>
+<script src="/js/giaodien.js"></script>
 
 <script>
 /* ================== Tài khoản đang đăng nhập ================== */
@@ -308,10 +320,7 @@ function logout() {
         .finally(() => location = "/trang-chu");
 }
 
-const LOAI_HO_SO = [
-    "Dân sự", "Kinh doanh thương mại", "Hình sự", "Lao động", "Trọng tải thương mại",
-    "Phá sản", "Hành chính", "Vụ việc cạnh tranh", "Tín dụng ngân hàng", "Biện pháp khẩn cấp tạm thời"
-];
+// LOAI_HO_SO lấy từ /js/loaihoso.js (danh sách dùng chung với server)
 const STATUS_COLORS = {
     'Chờ xác nhận': 'secondary',
     'Cần bổ sung': 'warning',
@@ -319,8 +328,11 @@ const STATUS_COLORS = {
     'Đã phân công': 'info',
     'Đang xử lý': 'primary',
     'Tạm dừng': 'warning',
-    'Hoàn thành': 'success'
+    'Hoàn thành': 'success',
+    'Đã hủy': 'dark'
 };
+// Hồ sơ còn hủy đăng ký được: cơ quan THA chưa xác nhận
+const DUOC_HUY = ['Chờ xác nhận', 'Cần bổ sung', 'Chưa xử lý'];
 const GIAI_DOAN = ['Khởi động', 'Tự nguyện', 'Xác nhận điều kiện', 'Cưỡng chế', 'Kết thúc'];
 const NHANH_KHONG_TU_NGUYEN = ['Xác nhận điều kiện', 'Cưỡng chế'];
 let nguoidan = null;
@@ -414,8 +426,35 @@ function renderHoSo() {
                            Phản hồi${demTraLoiMoi(hs) ? ` <span class="badge bg-danger">${demTraLoiMoi(hs)} trả lời mới</span>` : ''}
                        </button>`
                     : ''}
+                ${DUOC_HUY.includes(hs.trangthai)
+                    ? `<button class="btn btn-outline-dark btn-sm" onclick="huyDangKy('${hs._id}')">Hủy đăng ký</button>`
+                    : ''}
             </td>
         </tr>`).join('');
+}
+
+/* ================== Hủy đăng ký hồ sơ ================== */
+function huyDangKy(id) {
+    const hs = hosoList.find(h => h._id === id);
+    if (!hs) return;
+    if (!confirm("Bạn chắc chắn muốn hủy đăng ký hồ sơ này? Hồ sơ đã hủy không khôi phục được.")) return;
+    const lydo = prompt("Lý do hủy (không bắt buộc):", "");
+    if (lydo === null) return;
+
+    fetch(`/hoso/${id}/huy-dang-ky`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lydo: lydo.trim() })
+    })
+        .then(res => res.json())
+        .then(data => {
+            alert(data.message);
+            if (data.code === 200) loadTraCuu();
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Không kết nối được server");
+        });
 }
 
 /* ================== Phản hồi từ cơ quan THA ================== */
@@ -427,6 +466,12 @@ function demTraLoiMoi(hs) {
 }
 
 function renderPhanHoiCoQuan(hs) {
+    if (hs.trangthai === 'Đã hủy') {
+        const huy = hs.huy || {};
+        const ai = huy.vaitro === 'Công chức' ? 'Cơ quan thi hành án đã hủy hồ sơ' : 'Bạn đã hủy đăng ký hồ sơ';
+        return `<small class="text-muted">${ai}${huy.thoigian ? ` (${formatDate(huy.thoigian)})` : ''}</small>
+                ${huy.lydo ? `<div style="white-space:pre-wrap">Lý do: ${escapeHtml(huy.lydo)}</div>` : ''}`;
+    }
     if (hs.trangthai === 'Cần bổ sung') {
         return `<small class="text-muted">Công chức yêu cầu bổ sung:</small>
                 <div class="text-danger mb-2" style="white-space:pre-wrap">${escapeHtml(hs.phanhoi)}</div>

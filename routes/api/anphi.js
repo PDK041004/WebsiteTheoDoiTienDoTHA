@@ -1,5 +1,9 @@
 const express = require("express");
 const router = express.Router();
+const { ROLES, requireRole } = require("../../middlewares/requireRole");
+
+// Công chức dùng các API này (admin được vào trang công chức như trước)
+router.use(requireRole(ROLES.CONG_CHUC, ROLES.ADMIN));
 const path = require("path");
 const anphiController = require(path.join(__dirname, "..", "..", "controllers", "anphiController.js"));
 

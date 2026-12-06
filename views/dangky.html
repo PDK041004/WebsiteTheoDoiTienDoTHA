@@ -3,79 +3,177 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Đăng ký cấp tài khoản</title>
+    <title>Đăng ký cấp tài khoản - Cục THADS TP Hải Phòng</title>
+    <link rel="icon" href="/img/bieutuong.svg" type="image/svg+xml">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/giaodien.css" rel="stylesheet">
+    <style>
+        /* Thanh 3 bước */
+        .dk-buoc { display: flex; margin-bottom: 24px; }
+        .dk-buoc > div {
+            flex: 1;
+            text-align: center;
+            font-size: .85rem;
+            font-weight: 600;
+            color: var(--tha-chu-phu);
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--tha-vien);
+        }
+        .dk-buoc span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--tha-vien);
+            color: #fff;
+            margin-right: 6px;
+            font-size: .8rem;
+        }
+        .dk-buoc > div.xong, .dk-buoc > div.dang { color: var(--tha-do); border-bottom-color: var(--tha-do); }
+        .dk-buoc > div.xong span, .dk-buoc > div.dang span { background: var(--tha-do); color: var(--tha-vang); }
+    </style>
 </head>
 
 <body>
 
-<div class="container mt-5 mb-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-
-            <div class="card">
-                <div class="card-header bg-danger text-white text-center">
-                    <h4>Đăng ký cấp tài khoản</h4>
-                </div>
-
-                <div class="card-body">
-                    <div class="alert alert-info small">
-                        Điền thông tin cá nhân và xác thực số điện thoại bằng mã OTP.
-                        Sau khi cán bộ duyệt, <b>tên đăng nhập và mật khẩu</b> sẽ được gửi tới số điện thoại của bạn qua SMS.
-                    </div>
-                    <form onsubmit="sendOTP(event)">
-
-                        <div class="mb-2">
-                            <label>Họ và tên</label>
-                            <input type="text" id="fullname" class="form-control" required>
-                        </div>
-
-                        <div class="mb-2">
-                            <label>Số điện thoại</label>
-                            <input type="text" id="phoneNumber" class="form-control" maxlength="10" required>
-                        </div>
-
-                        <div class="mb-2">
-                            <label>CCCD</label>
-                            <input type="text" id="cccd" class="form-control" maxlength="12" required>
-                        </div>
-
-                        <div class="mb-2">
-                            <label>Địa chỉ</label>
-                            <input type="text" id="diachi" class="form-control" required>
-                        </div>
-
-                        <div class="mb-2">
-                            <label>Ngày sinh (đủ 18 tuổi trở lên)</label>
-                            <input type="date" id="ngaysinh" class="form-control" required>
-                        </div>
-
-                        <button class="btn btn-danger w-100 mt-3">Gửi yêu cầu</button>
-                    </form>
-
-                    <!-- Ô OTP nằm ngoài form để nhấn Enter không gửi lại form -->
-                    <div class="mt-3" id="otpBox" style="display:none">
-                        <label>Mã OTP (gửi qua SMS)</label>
-                        <input type="text" id="otp" class="form-control" maxlength="6"
-                               onkeydown="if(event.key === 'Enter') verifyOTP()">
-                        <button type="button" class="btn btn-danger w-100 mt-2" onclick="verifyOTP()">Xác nhận gửi yêu cầu</button>
-                        <div class="form-text">Mã hết hạn sau 5 phút. Muốn nhận mã mới, bấm "Gửi yêu cầu" lần nữa.</div>
-                    </div>
-
-                    <div class="text-center mt-3">
-                        <a href="/trang-chu">← Quay lại trang chủ</a>
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
+<!-- THANH TRÊN CÙNG + ĐẦU TRANG -->
+<div class="tha-topbar">
+    <div class="container d-flex justify-content-between">
+        <span id="thaNgay"></span>
+        <span>Đường dây nóng: <a href="tel:02253734879"><strong>0225 3734 879</strong></a></span>
     </div>
 </div>
+<header class="tha-header">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <a class="tha-brand" href="/trang-chu">
+            <img src="/img/bieutuong.svg" alt="Biểu tượng">
+            <span>
+                <span class="tha-brand-phu">Hệ thống theo dõi tiến độ thi hành án</span>
+                <span class="tha-brand-ten">Cục Thi hành án dân sự<br>thành phố Hải Phòng</span>
+            </span>
+        </a>
+        <a href="/trang-chu" class="btn btn-tha-trang">← Về trang chủ</a>
+    </div>
+</header>
 
+<main class="container my-5">
+    <div class="row justify-content-center g-4">
+
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header bg-danger text-white py-3">
+                    <h5 class="mb-0">Đăng ký cấp tài khoản</h5>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="dk-buoc">
+                        <div id="buoc1" class="dang"><span>1</span>Thông tin cá nhân</div>
+                        <div id="buoc2"><span>2</span>Xác thực OTP</div>
+                        <div id="buoc3"><span>3</span>Chờ duyệt</div>
+                    </div>
+
+                    <div id="dkMsg" class="alert py-2 small d-none"></div>
+
+                    <!-- Bước 1 -->
+                    <form id="dkForm" onsubmit="sendOTP(event)">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="fullname">Họ và tên</label>
+                                <input type="text" id="fullname" class="form-control" required placeholder="VD: Nguyễn Văn An">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="phoneNumber">Số điện thoại</label>
+                                <input type="tel" id="phoneNumber" class="form-control" maxlength="10" inputmode="numeric"
+                                       pattern="0\d{9}" title="10 chữ số, bắt đầu bằng 0" required placeholder="09xxxxxxxx">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="cccd">Số CCCD</label>
+                                <input type="text" id="cccd" class="form-control" maxlength="12" inputmode="numeric"
+                                       pattern="\d{12}" title="CCCD gồm đúng 12 chữ số" required placeholder="12 chữ số">
+                            </div>
+                            <div class="col-md-8">
+                                <label for="diachi">Địa chỉ thường trú</label>
+                                <input type="text" id="diachi" class="form-control" required
+                                       placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="ngaysinh">Ngày sinh</label>
+                                <input type="date" id="ngaysinh" class="form-control" required>
+                                <div class="form-text">Đủ 18 tuổi trở lên</div>
+                            </div>
+                        </div>
+                        <button id="btnGui" class="btn btn-danger w-100 mt-4 py-2">Gửi yêu cầu &amp; nhận mã OTP</button>
+                    </form>
+
+                    <!-- Bước 2: ô OTP nằm ngoài form để nhấn Enter không gửi lại form -->
+                    <div id="otpBox" class="mt-4" style="display:none">
+                        <div class="border rounded p-3 bg-light">
+                            <label for="otp">Mã OTP (gửi qua SMS)</label>
+                            <input type="text" id="otp" class="form-control text-center fs-4" maxlength="6"
+                                   inputmode="numeric" autocomplete="one-time-code"
+                                   onkeydown="if(event.key === 'Enter') verifyOTP()">
+                            <button type="button" class="btn btn-danger w-100 mt-2" onclick="verifyOTP()">Xác nhận gửi yêu cầu</button>
+                            <div class="form-text">Mã hết hạn sau 5 phút. Muốn nhận mã mới, bấm "Gửi yêu cầu" lần nữa.</div>
+                        </div>
+                    </div>
+
+                    <!-- Bước 3: đã gửi -->
+                    <div id="xongBox" class="text-center py-4" style="display:none">
+                        <div class="display-5 text-success mb-2">✓</div>
+                        <h5 class="text-danger">Đã gửi yêu cầu cấp tài khoản</h5>
+                        <p class="text-muted" id="xongMsg"></p>
+                        <a href="/trang-chu" class="btn btn-danger">Về trang chủ</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="tha-box">
+                <div class="tha-box-head">Quy trình cấp tài khoản</div>
+                <div class="tha-box-body">
+                    <ul class="tha-list small">
+                        <li>Điền thông tin cá nhân và nhận mã OTP qua SMS</li>
+                        <li>Nhập mã OTP để xác thực số điện thoại</li>
+                        <li>Cán bộ kiểm tra và duyệt yêu cầu</li>
+                        <li>Tên đăng nhập và mật khẩu được gửi qua SMS</li>
+                        <li>Đổi mật khẩu ở lần đăng nhập đầu tiên</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="tha-box">
+                <div class="tha-box-head">Lưu ý</div>
+                <div class="tha-box-body small">
+                    Mỗi số điện thoại và mỗi số CCCD chỉ được cấp một tài khoản.
+                    Thông tin cá nhân chỉ dùng cho việc giải quyết hồ sơ thi hành án.
+                </div>
+            </div>
+        </aside>
+
+    </div>
+</main>
+
+<footer class="tha-footer mt-0">
+    <div class="tha-footer-duoi">
+        <div class="container text-center">© 2026 - Hệ thống quản lý thi hành án dân sự Hải Phòng</div>
+    </div>
+</footer>
+
+<script src="/js/giaodien.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 let requestId = "";   // mã yêu cầu server trả về khi gửi OTP, dùng lại khi xác nhận
+
+function showMsg(text, type) {
+    $("dkMsg").className = `alert alert-${type || "danger"} py-2 small`;
+    $("dkMsg").textContent = text;
+}
+
+function setBuoc(n) {
+    [1, 2, 3].forEach(i => $("buoc" + i).className = i < n ? "xong" : i === n ? "dang" : "");
+}
 
 // Ô ngày sinh chỉ cho chọn người đủ 18 tuổi (server vẫn kiểm tra lại)
 (function () {
@@ -97,6 +195,7 @@ async function sendOTP(e) {
         ngaysinh: $("ngaysinh").value
     };
 
+    $("btnGui").disabled = true;
     try {
         const res = await fetch("/tai-khoan/dang-ky/gui-otp", {
             method: "POST",
@@ -104,17 +203,21 @@ async function sendOTP(e) {
             body: JSON.stringify(data)
         });
         const obj = await res.json();
-        alert(obj.message);
 
-        if (!res.ok || !obj.requireOTP) return;
+        if (!res.ok || !obj.requireOTP) { showMsg(obj.message || "Không gửi được yêu cầu."); return; }
 
+        showMsg(obj.message, "info");
         requestId = obj.requestId;
+        setBuoc(2);
+        $("btnGui").textContent = "Gửi lại mã OTP";
         $("otpBox").style.display = "block";
         $("otp").value = "";
         $("otp").focus();
     } catch (err) {
         console.error(err);
-        alert("Lỗi kết nối tới máy chủ");
+        showMsg("Lỗi kết nối tới máy chủ");
+    } finally {
+        $("btnGui").disabled = false;
     }
 }
 
@@ -126,12 +229,19 @@ async function verifyOTP() {
             body: JSON.stringify({ requestId, otp: $("otp").value })
         });
         const obj = await res.json();
-        alert(obj.message);
 
-        if (res.ok) location = "/trang-chu";
+        if (!res.ok) { showMsg(obj.message || "Mã OTP không đúng."); return; }
+
+        // Hoàn tất: ẩn biểu mẫu, hiện thông báo chờ duyệt
+        setBuoc(3);
+        $("dkMsg").className = "alert py-2 small d-none";
+        $("dkForm").style.display = "none";
+        $("otpBox").style.display = "none";
+        $("xongMsg").textContent = obj.message;
+        $("xongBox").style.display = "block";
     } catch (err) {
         console.error(err);
-        alert("Lỗi kết nối tới máy chủ");
+        showMsg("Lỗi kết nối tới máy chủ");
     }
 }
 </script>

@@ -11,8 +11,16 @@ const TRANG_THAI = {
    DA_PHAN_CONG: "Đã phân công",
    DANG_XU_LY: "Đang xử lý",
    TAM_DUNG: "Tạm dừng",
-   HOAN_THANH: "Hoàn thành"
+   HOAN_THANH: "Hoàn thành",
+   // Người dân hủy đăng ký hoặc công chức hủy hồ sơ (chỉ khi chưa xác nhận)
+   DA_HUY: "Đã hủy"
 };
+
+// Trạng thái còn được hủy: hồ sơ chưa được công chức xác nhận ("Chưa xử lý" là dữ liệu cũ)
+const TRANG_THAI_DUOC_HUY = [TRANG_THAI.CHO_XAC_NHAN, TRANG_THAI.CAN_BO_SUNG, "Chưa xử lý"];
+
+// Danh mục của hồ sơ chưa được công chức phân loại
+const DANH_MUC_MAC_DINH = "Chưa phân loại";
 
 // Căn cứ để chuyển sang giai đoạn Cưỡng chế (chọn ít nhất một)
 const CAN_CU_CUONG_CHE = [
@@ -108,7 +116,14 @@ const hoSoSchema = new Schema({
    },
    danhmuc: {
       type: String,
-      default: "Chưa phân loại"
+      default: DANH_MUC_MAC_DINH
+   },
+   // Thông tin hủy hồ sơ (người dân hủy đăng ký / công chức hủy)
+   huy: {
+      nguoihuy: { type: Schema.Types.ObjectId, ref: "Account" },
+      vaitro: { type: String },          // "Người dân" | "Công chức"
+      lydo: { type: String },
+      thoigian: { type: Date }
    },
    trangthai: {
       type: String,
@@ -176,6 +191,8 @@ const MAHOSO_REGEX = /^[\p{L}\d/._-]{1,50}$/u;
 const HoSo = mongoose.model("HoSo", hoSoSchema);
 HoSo.MAHOSO_REGEX = MAHOSO_REGEX;
 HoSo.TRANG_THAI = TRANG_THAI;
+HoSo.TRANG_THAI_DUOC_HUY = TRANG_THAI_DUOC_HUY;
+HoSo.DANH_MUC_MAC_DINH = DANH_MUC_MAC_DINH;
 HoSo.CAN_CU_CUONG_CHE = CAN_CU_CUONG_CHE;
 HoSo.GIAI_DOAN = GIAI_DOAN;
 HoSo.GIAI_DOAN_TIEP_THEO = GIAI_DOAN_TIEP_THEO;

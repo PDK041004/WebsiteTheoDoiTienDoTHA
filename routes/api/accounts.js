@@ -4,6 +4,7 @@ const router = express.Router();
 const accountsController = require(path.join(__dirname, "..", "..", "controllers", "accountsController"));
 const registerController = require(path.join(__dirname, "..", "..", "controllers", "registerController"));
 const yeuCauController = require(path.join(__dirname, "..", "..", "controllers", "yeuCauTaiKhoanController"));
+const saoLuuController = require(path.join(__dirname, "..", "..", "controllers", "saoLuuController"));
 
 // Trang quản lý tài khoản
 router.get("/", async (req, res) => {
@@ -14,6 +15,9 @@ router.get("/", async (req, res) => {
 router.route("/api")
    .get(accountsController.getAllAccounts)
    .post(accountsController.createAccount);
+
+/* ================== Sao lưu dữ liệu (admin tải file JSON) ================== */
+router.get("/api/sao-luu", saoLuuController.saoLuuDuLieu);
 
 /* ================== Yêu cầu cấp tài khoản của người dân (admin duyệt) ================== */
 router.get("/api/yeu-cau", yeuCauController.getYeuCau);

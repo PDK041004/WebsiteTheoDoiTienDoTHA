@@ -3,6 +3,7 @@ const Account = require(path.join(__dirname, "..", "models", "Account"));
 const OTP = require(path.join(__dirname, "..", "models", "OTP"));
 const ResetPassword = require(path.join(__dirname, "..", "models", "ResetPassword"));
 const { sendSMS } = require(path.join(__dirname, "..", "configs", "sms"));
+const { kiemTraGioiHanOTP } = require(path.join(__dirname, "..", "configs", "gioiHanSMS"));
 const { kiemTraMatKhau } = require(path.join(__dirname, "..", "configs", "password"));
 const bcrypt = require("bcrypt");
 const otpGenerator = require("otp-generator");
@@ -68,6 +69,10 @@ const handleSignIn = async (req, res) => {
       if (!account || !(await bcrypt.compare(password, account.password))) {
          return res.status(401).json({ message: "Tên đăng nhập hoặc mật khẩu không đúng." });
       }
+
+      // Giới hạn số mã OTP mỗi ngày để tránh bị phá tốn tiền SMS
+      const vuotGioiHan = await kiemTraGioiHanOTP(account.phoneNumber);
+      if (vuotGioiHan) return res.status(429).json({ message: vuotGioiHan });
 
       const otp = taoOTP();
       await OTP.deleteMany({ account: account._id });     // chỉ giữ mã mới nhất
@@ -176,6 +181,10 @@ const quenMatKhauGuiOTP = async (req, res) => {
       if (dangCo && dangCo.otpSentAt > new Date(Date.now() - RESEND_MS)) {
          return res.status(429).json({ message: "Vui lòng đợi ít giây trước khi gửi lại mã OTP." });
       }
+
+      // Giới hạn số mã OTP mỗi ngày để tránh bị phá tốn tiền SMS
+      const vuotGioiHan = await kiemTraGioiHanOTP(account.phoneNumber);
+      if (vuotGioiHan) return res.status(429).json({ message: vuotGioiHan });
 
       const otp = taoOTP();
       await ResetPassword.findOneAndUpdate(

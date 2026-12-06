@@ -4,23 +4,12 @@
 <meta charset="UTF-8">
 <title>Chấp hành viên</title>
 
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/img/bieutuong.svg" type="image/svg+xml">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="/css/giaodien.css" rel="stylesheet">
 
 <style>
-.sidebar {
-    height: 100vh;
-    background: #343a40;
-}
-.sidebar a {
-    color: white !important;
-    display: block;
-    padding: 10px;
-    text-decoration: none;
-    cursor: pointer;
-}
-.sidebar a:hover {
-    background: #dc3545;
-}
 
 .content-section {
     display: none;
@@ -86,16 +75,31 @@
     background: #f8f9fa;
 }
 </style>
+<script src="/js/phien.js"></script>
 </head>
 
 <body>
+
+<!-- THANH TIÊU ĐỀ -->
+<header class="tha-appbar">
+    <div class="container-fluid px-4 d-flex flex-wrap align-items-center gap-3">
+        <a class="tha-brand" href="/thi-hanh-an">
+            <img src="/img/bieutuong.svg" alt="Biểu tượng">
+            <span>
+                <span class="tha-brand-phu">Cục Thi hành án dân sự TP Hải Phòng</span>
+                <span class="tha-brand-ten">Quản lý hồ sơ thi hành án <span class="tha-vaitro">Chấp hành viên</span></span>
+            </span>
+        </a>
+        <span class="ms-auto tha-xinchao">Xin chào, <strong id="tenCHV"></strong></span>
+    </div>
+</header>
 
 <div class="container-fluid">
 <div class="row">
 
 <!-- SIDEBAR -->
 <div class="col-md-2 sidebar">
-    <h5 class="text-white text-center mt-3">CHẤP HÀNH VIÊN</h5>
+    <h5>Chức năng</h5>
     <a onclick="showSection('hoso')">Hồ sơ được phân công</a>
     <a onclick="showSection('tiendo')">Cập nhật tiến độ</a>
     <a onclick="showSection('xacminh')">Xác minh <span id="badgeXacMinh" class="badge bg-light text-dark">0</span></a>
@@ -106,16 +110,16 @@
     <!-- CONTENT -->
     <div class="col-md-10">
 
-        <!-- HEADER -->
-        <div class="bg-danger text-white p-3 d-flex justify-content-between align-items-center">
-            <h4 class="mb-0">Quản lý hồ sơ thi hành án</h4>
-            <span>Xin chào, <strong id="tenCHV"></strong></span>
+        <!-- TIÊU ĐỀ TRANG -->
+        <div class="tha-pagehead">
+            <div class="tha-duongdan">Trang chủ / Chấp hành viên</div>
+            <h4>Bảng điều khiển hồ sơ thi hành án</h4>
         </div>
 
         <!-- DASHBOARD -->
         <div class="p-4">
 
-            <div class="row mb-4">
+            <div class="row mb-4 tha-stat">
 
                 <div class="col-md-3">
                     <div class="card text-center">
@@ -225,7 +229,10 @@
 <!-- ================= THÔNG BÁO ================= -->
 <div id="thongbao" class="content-section">
 <div class="card">
-<div class="card-header bg-info text-white">Thông báo</div>
+<div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+    <span>Thông báo</span>
+    <button id="btnXoaDaXem" class="btn btn-light btn-sm" onclick="xoaThongBaoDaXem()">Xóa tất cả đã xem</button>
+</div>
 
 <div class="card-body">
 
@@ -412,6 +419,7 @@ Thông báo mới
 <!-- SCRIPT -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/doimatkhau.js"></script>
+<script src="/js/giaodien.js"></script>
 
 <script>
 /* ================== Tài khoản đang đăng nhập ================== */
@@ -924,18 +932,56 @@ function loadThongBao() {
             }
             seenThongBaoIds = new Set(list.map(tb => tb._id));
 
+            // Chỉ bật nút "Xóa tất cả đã xem" khi có thông báo đã xem
+            document.getElementById("btnXoaDaXem").disabled = list.length === unread.length;
+
             document.getElementById("listThongBao").innerHTML = list.length === 0
                 ? '<li class="list-group-item">Chưa có thông báo</li>'
                 : list.map(tb => `
                     <li class="list-group-item thongbao-item ${tb.daxem ? "" : "chua-xem"}" onclick="openThongBao('${tb._id}')">
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
                             <span>${tb.daxem ? "" : '<span class="badge bg-danger me-1">Mới</span>'}${escapeHtml(tb.tieude)}</span>
-                            <small class="text-muted">${formatDate(tb.createdAt)}</small>
+                            <span class="d-flex align-items-center gap-2 text-nowrap">
+                                <small class="text-muted">${formatDate(tb.createdAt)}</small>
+                                ${tb.daxem
+                                    ? `<button class="btn btn-outline-danger btn-sm py-0" title="Xóa thông báo"
+                                               onclick="event.stopPropagation(); xoaThongBao('${tb._id}')">Xóa</button>`
+                                    : ''}
+                            </span>
                         </div>
                         <small>${escapeHtml(tb.noidung)}</small>
                     </li>`).join("");
         })
         .catch(err => console.error("Không tải được thông báo:", err));
+}
+
+// Xóa một thông báo đã xem (server chỉ cho xóa thông báo của mình và đã xem)
+function xoaThongBao(id) {
+    if (!confirm("Xóa thông báo này?")) return;
+    fetch(`/thongbao/${id}`, { method: "DELETE" })
+        .then(res => res.json())
+        .then(obj => {
+            if (obj.code !== 200) alert(obj.message);
+            loadThongBao();
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Không kết nối được server");
+        });
+}
+
+function xoaThongBaoDaXem() {
+    if (!confirm("Xóa tất cả thông báo đã xem? Thông báo chưa xem vẫn được giữ lại.")) return;
+    fetch("/thongbao/da-xem", { method: "DELETE" })
+        .then(res => res.json())
+        .then(obj => {
+            alert(obj.message);
+            loadThongBao();
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Không kết nối được server");
+        });
 }
 
 function openThongBao(id) {

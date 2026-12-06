@@ -4,6 +4,7 @@ const otpGenerator = require("otp-generator");
 const Account = require(path.join(__dirname, "..", "models", "Account"));
 const YeuCauTaiKhoan = require(path.join(__dirname, "..", "models", "YeuCauTaiKhoan"));
 const { sendSMS } = require(path.join(__dirname, "..", "configs", "sms"));
+const { kiemTraGioiHanOTP } = require(path.join(__dirname, "..", "configs", "gioiHanSMS"));
 
 const PHONE_REGEX = /^0\d{9}$/;
 const CCCD_REGEX = /^\d{12}$/;
@@ -73,6 +74,10 @@ const sendRegisterOTP = async (req, res) => {
          otpSentAt: { $gt: new Date(Date.now() - RESEND_MS) }
       }).exec();
       if (recent) return res.status(429).json({ message: "Vui lòng đợi ít giây trước khi gửi lại mã OTP." });
+
+      // Giới hạn số mã OTP mỗi ngày để tránh bị phá tốn tiền SMS
+      const vuotGioiHan = await kiemTraGioiHanOTP(phoneNumber);
+      if (vuotGioiHan) return res.status(429).json({ message: vuotGioiHan });
 
       const otp = otpGenerator.generate(6, {
          digits: true,

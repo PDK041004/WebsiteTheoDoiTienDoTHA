@@ -11,7 +11,11 @@ const {
    countActiveHoSo
 } = require(path.join(__dirname, "enforcersController"));
 
-const { TRANG_THAI, GIAI_DOAN, GIAI_DOAN_TIEP_THEO, CAN_CU_CUONG_CHE } = HoSo;
+const DanhMucHoSo = require(path.join(__dirname, "..", "models", "DanhMucHoSo"));
+const { sendSMS } = require(path.join(__dirname, "..", "configs", "sms"));
+
+const { TRANG_THAI, TRANG_THAI_DUOC_HUY, DANH_MUC_MAC_DINH, GIAI_DOAN, GIAI_DOAN_TIEP_THEO, CAN_CU_CUONG_CHE } = HoSo;
+const MAX_LY_DO = 500;
 const CCCD_REGEX = /^\d{12}$/;
 const SDT_REGEX = /^0\d{9}$/;
 const CITIZEN_ROLE = 0;
@@ -60,7 +64,7 @@ const getUnassignedHoSo = async (req, res) => {
 
 /* ================== Trang Tra cứu: thông tin và hồ sơ của một người dân ================== */
 const getHoSoNguoiDan = async (req, res) => {
-   const { accountId } = req.query;
+   const accountId = String(req.account._id);   // người dân đang đăng nhập
    if (!mongoose.isValidObjectId(accountId)) {
       return res.status(401).json({ code: 401, message: "Vui lòng đăng nhập" });
    }
@@ -74,7 +78,7 @@ const getHoSoNguoiDan = async (req, res) => {
       }
 
       const hoso = await HoSo.find({ nguoigui: account._id })
-         .select("mahoso tennguoi cccd sdt diachi noidung loaihoso trangthai giaidoan phanhoi phanhoinguoidan lichsu files assignedTo createdAt updatedAt")
+         .select("mahoso tennguoi cccd sdt diachi noidung loaihoso danhmuc trangthai giaidoan phanhoi huy phanhoinguoidan lichsu files assignedTo createdAt updatedAt")
          .populate("assignedTo", "fullname userName phone phoneNumber")
          .sort({ createdAt: -1 })
          .lean();
@@ -88,7 +92,8 @@ const getHoSoNguoiDan = async (req, res) => {
 /* ================== Người dân gửi hồ sơ ================== */
 // multipart: accountId (tài khoản người dân đang đăng nhập), tennguoi, cccd, sdt, diachi, noidung, loaihoso, banan
 const createHoSo = async (req, res) => {
-   const { accountId, cccd, sdt, noidung, loaihoso, danhmuc } = req.body;
+   const { cccd, sdt, noidung, loaihoso } = req.body;
+   const accountId = String(req.account._id);   // người dân đang đăng nhập
    const tennguoi = (req.body.tennguoi || "").trim();
    const diachi = (req.body.diachi || "").trim();
    const files = req.files || [];
@@ -133,7 +138,7 @@ const createHoSo = async (req, res) => {
          nguoigui: account._id,
          noidung,
          loaihoso,
-         danhmuc,
+         danhmuc: DANH_MUC_MAC_DINH,   // công chức phân loại sau
          files: files.map(toFileInfo),
          lichsu: [{ trangthai: TRANG_THAI.CHO_XAC_NHAN, ghichu: "Người dân gửi hồ sơ" }]
       });
@@ -221,7 +226,7 @@ const requestSupplement = async (req, res) => {
 
 /* ================== Người dân gửi bổ sung bản án ================== */
 const supplementHoSo = async (req, res) => {
-   const { accountId } = req.body;
+   const accountId = String(req.account._id);   // người dân đang đăng nhập
    const ghichu = (req.body.ghichu || "").trim();
    const files = req.files || [];
 
@@ -261,7 +266,7 @@ const supplementHoSo = async (req, res) => {
 const MAX_PHAN_HOI = 1000;
 
 const sendPhanHoi = async (req, res) => {
-   const { accountId } = req.body;
+   const accountId = String(req.account._id);   // người dân đang đăng nhập
    const noidung = (req.body.noidung || "").trim();
    if (!mongoose.isValidObjectId(req.params.id) || !mongoose.isValidObjectId(accountId)) {
       return res.status(400).json({ code: 400, message: "Thông tin hồ sơ hoặc tài khoản không hợp lệ" });
@@ -303,7 +308,7 @@ const sendPhanHoi = async (req, res) => {
 /* ================== CHV trả lời phản hồi của người dân ================== */
 const traLoiPhanHoi = async (req, res) => {
    const { id, phanhoiId } = req.params;
-   const { officerId } = req.body;
+   const officerId = String(req.account._id);   // chấp hành viên đang đăng nhập
    const noidung = (req.body.noidung || "").trim();
    if (![id, phanhoiId, officerId].every(v => mongoose.isValidObjectId(v))) {
       return res.status(400).json({ code: 400, message: "Thông tin hồ sơ, phản hồi hoặc chấp hành viên không hợp lệ" });
@@ -351,7 +356,7 @@ const traLoiPhanHoi = async (req, res) => {
 
 /* ================== Người dân đánh dấu đã đọc câu trả lời ================== */
 const xemTraLoi = async (req, res) => {
-   const { accountId } = req.body;
+   const accountId = String(req.account._id);   // người dân đang đăng nhập
    if (!mongoose.isValidObjectId(req.params.id) || !mongoose.isValidObjectId(accountId)) {
       return res.status(400).json({ code: 400, message: "Thông tin hồ sơ hoặc tài khoản không hợp lệ" });
    }
@@ -435,7 +440,7 @@ const assignHoSo = async (req, res) => {
 
 /* ================== Hồ sơ được phân công cho một CHV ================== */
 const getMyHoSo = async (req, res) => {
-   const { officerId } = req.query;
+   const officerId = String(req.account._id);   // chấp hành viên đang đăng nhập
    if (!mongoose.isValidObjectId(officerId)) {
       return res.status(400).json({ code: 400, message: "Mã chấp hành viên không hợp lệ" });
    }
@@ -450,7 +455,7 @@ const getMyHoSo = async (req, res) => {
 
 /* ================== CHV xác minh đã nhận hồ sơ ================== */
 const receiveHoSo = async (req, res) => {
-   const { officerId } = req.body;
+   const officerId = String(req.account._id);   // chấp hành viên đang đăng nhập
    const ghichu = (req.body.ghichu || "").trim();
    if (!mongoose.isValidObjectId(req.params.id) || !mongoose.isValidObjectId(officerId)) {
       return res.status(400).json({ code: 400, message: "Mã hồ sơ hoặc chấp hành viên không hợp lệ" });
@@ -493,7 +498,8 @@ const receiveHoSo = async (req, res) => {
 // Có giaidoan: chuyển sang giai đoạn đó (phải đúng thứ tự trong GIAI_DOAN_TIEP_THEO)
 // Sang Cưỡng chế: bắt buộc gửi cancu (danh sách căn cứ) và ghichu (nội dung điều kiện)
 const updateTienDo = async (req, res) => {
-   const { officerId, giaidoan } = req.body;
+   const { giaidoan } = req.body;
+   const officerId = String(req.account._id);   // chấp hành viên đang đăng nhập
    const ghichu = (req.body.ghichu || "").trim();
    const cancu = Array.isArray(req.body.cancu) ? [...new Set(req.body.cancu)] : [];
    if (!mongoose.isValidObjectId(req.params.id) || !mongoose.isValidObjectId(officerId)) {
@@ -581,7 +587,8 @@ const updateTienDo = async (req, res) => {
 const TRANG_THAI_CAP_NHAT = [TRANG_THAI.DANG_XU_LY, TRANG_THAI.TAM_DUNG, TRANG_THAI.HOAN_THANH];
 
 const updateHoSo = async (req, res) => {
-   const { officerId, trangthai } = req.body;
+   const { trangthai } = req.body;
+   const officerId = String(req.account._id);   // chấp hành viên đang đăng nhập
    const ghichu = (req.body.ghichu || "").trim();
    const noidungxuly = (req.body.noidungxuly || "").trim();
    const files = req.files || [];
@@ -655,7 +662,114 @@ const getCanCuCuongChe = (req, res) => {
    res.status(200).json(CAN_CU_CUONG_CHE);
 };
 
+/* ================== Người dân hủy đăng ký hồ sơ ================== */
+// Chỉ hủy được hồ sơ của mình khi công chức chưa xác nhận. body: { lydo } (không bắt buộc)
+const huyDangKyHoSo = async (req, res) => {
+   const accountId = String(req.account._id);
+   const lydo = (req.body.lydo || "").trim();
+   if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ code: 400, message: "Mã hồ sơ không hợp lệ" });
+   }
+   if (lydo.length > MAX_LY_DO) {
+      return res.status(400).json({ code: 400, message: `Lý do tối đa ${MAX_LY_DO} ký tự` });
+   }
+
+   try {
+      const hoso = await HoSo.findOneAndUpdate(
+         { _id: req.params.id, nguoigui: accountId, trangthai: { $in: TRANG_THAI_DUOC_HUY } },
+         {
+            $set: {
+               trangthai: TRANG_THAI.DA_HUY,
+               huy: { nguoihuy: accountId, vaitro: "Người dân", lydo, thoigian: new Date() }
+            },
+            $push: {
+               lichsu: { trangthai: TRANG_THAI.DA_HUY, ghichu: "Người dân hủy đăng ký hồ sơ" + (lydo ? ": " + lydo : "") }
+            }
+         },
+         { returnDocument: "after" }
+      );
+      if (!hoso) {
+         return res.status(409).json({
+            code: 409,
+            message: "Không hủy được: hồ sơ không thuộc tài khoản này hoặc đã được cơ quan thi hành án xác nhận"
+         });
+      }
+      res.status(200).json({ code: 200, message: "Đã hủy đăng ký hồ sơ" });
+   } catch (error) {
+      res.status(500).json({ code: 500, message: error.message });
+   }
+};
+
+/* ================== Công chức hủy hồ sơ (xử lý đăng ký hồ sơ) ================== */
+// Hồ sơ không đủ điều kiện thụ lý. body: { lydo } (bắt buộc, gửi SMS cho người dân)
+const huyHoSo = async (req, res) => {
+   const lydo = (req.body.lydo || "").trim();
+   if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ code: 400, message: "Mã hồ sơ không hợp lệ" });
+   }
+   if (!lydo) {
+      return res.status(400).json({ code: 400, message: "Vui lòng nhập lý do hủy hồ sơ" });
+   }
+   if (lydo.length > MAX_LY_DO) {
+      return res.status(400).json({ code: 400, message: `Lý do tối đa ${MAX_LY_DO} ký tự` });
+   }
+
+   try {
+      const hoso = await HoSo.findOneAndUpdate(
+         { _id: req.params.id, trangthai: { $in: TRANG_THAI_DUOC_HUY } },
+         {
+            $set: {
+               trangthai: TRANG_THAI.DA_HUY,
+               huy: { nguoihuy: req.account._id, vaitro: "Công chức", lydo, thoigian: new Date() }
+            },
+            $push: { lichsu: { trangthai: TRANG_THAI.DA_HUY, ghichu: "Cơ quan thi hành án hủy hồ sơ: " + lydo } }
+         },
+         { returnDocument: "after" }
+      );
+      if (!hoso) {
+         return res.status(409).json({ code: 409, message: "Hồ sơ không tồn tại hoặc đã được xác nhận, không hủy được" });
+      }
+
+      if (hoso.sdt) {
+         await sendSMS(hoso.sdt, `Ho so thi hanh an cua ong/ba ${hoso.tennguoi} da bi huy. Ly do: ${lydo}`).catch(() => false);
+      }
+      res.status(200).json({ code: 200, message: `Đã hủy hồ sơ của ${hoso.tennguoi}` });
+   } catch (error) {
+      res.status(500).json({ code: 500, message: error.message });
+   }
+};
+
+/* ================== Công chức xếp hồ sơ vào danh mục ================== */
+// body: { danhmuc } là tên một danh mục đã có, hoặc "Chưa phân loại"
+const capNhatDanhMuc = async (req, res) => {
+   const danhmuc = (req.body.danhmuc || "").trim();
+   if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ code: 400, message: "Mã hồ sơ không hợp lệ" });
+   }
+
+   try {
+      if (danhmuc !== DANH_MUC_MAC_DINH && !(await DanhMucHoSo.exists({ ten: danhmuc }))) {
+         return res.status(400).json({ code: 400, message: "Danh mục không tồn tại" });
+      }
+
+      const hoso = await HoSo.findById(req.params.id).select("danhmuc mahoso tennguoi").lean();
+      if (!hoso) return res.status(404).json({ code: 404, message: "Không tìm thấy hồ sơ" });
+      if (hoso.danhmuc === danhmuc) return res.status(200).json({ code: 200, message: "Hồ sơ đã ở danh mục này" });
+
+      await HoSo.updateOne({ _id: hoso._id }, { $set: { danhmuc } });
+      res.status(200).json({
+         code: 200,
+         message: `Đã chuyển hồ sơ ${hoso.mahoso || hoso.tennguoi} sang danh mục "${danhmuc}"`
+      });
+   } catch (error) {
+      res.status(500).json({ code: 500, message: error.message });
+   }
+};
+
 module.exports = {
+   huyDangKyHoSo,
+   huyHoSo,
+   capNhatDanhMuc,
    getAllHoSo,
    getPendingHoSo,
    getUnassignedHoSo,

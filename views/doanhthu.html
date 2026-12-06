@@ -4,22 +4,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Báo cáo doanh thu</title>
+<link rel="icon" href="/img/bieutuong.svg" type="image/svg+xml">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="/css/giaodien.css" rel="stylesheet">
+<script src="/js/phien.js"></script>
 </head>
 <body>
 
-<nav class="navbar navbar-dark bg-danger">
-    <div class="container">
-        <span class="navbar-brand">QUẢN TRỊ HỆ THỐNG</span>
-        <div class="ms-auto d-flex flex-wrap gap-2">
-            <a class="btn btn-outline-light" href="/tai-khoan">Quản lý tài khoản</a>
-            <a class="btn btn-outline-light" href="/bao-cao">Báo cáo hồ sơ</a>
-            <button class="btn btn-outline-light" onclick="signOut()">Đăng xuất</button>
+<!-- THANH TIÊU ĐỀ (admin) -->
+<header class="tha-appbar">
+    <div class="container d-flex flex-wrap align-items-center gap-3">
+        <a class="tha-brand" href="/tai-khoan">
+            <img src="/img/bieutuong.svg" alt="Biểu tượng">
+            <span>
+                <span class="tha-brand-phu">Cục Thi hành án dân sự TP Hải Phòng</span>
+                <span class="tha-brand-ten">Quản trị hệ thống <span class="tha-vaitro">Admin</span></span>
+            </span>
+        </a>
+        <div class="ms-auto d-flex flex-wrap align-items-center gap-2">
+            <span class="tha-xinchao me-2">Xin chào, <strong id="thaTen"></strong></span>
+            <button class="btn btn-tha-trang btn-sm" onclick="signOut()">Đăng xuất</button>
         </div>
+    </div>
+</header>
+<nav class="tha-subnav">
+    <div class="container">
+        <a href="/tai-khoan">Quản lý tài khoản</a>
+        <a href="/bao-cao">Báo cáo hồ sơ</a>
+        <a href="/doanh-thu">Báo cáo doanh thu</a>
+        <a href="/tai-khoan/api/sao-luu" title="Tải toàn bộ dữ liệu về máy dạng file JSON"
+           onclick="return confirm('Tải bản sao lưu toàn bộ dữ liệu về máy?\nFile chứa thông tin cá nhân người dân, cần cất giữ cẩn thận.')">Sao lưu dữ liệu</a>
     </div>
 </nav>
 
-<div class="container mt-4">
+<div class="container tha-main">
     <h4>Báo cáo doanh thu</h4>
 
     <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
@@ -147,5 +165,6 @@ loadDoanhThu();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/doimatkhau.js"></script>
+<script src="/js/giaodien.js"></script>
 </body>
 </html>

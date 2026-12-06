@@ -2,116 +2,435 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Hệ thống quản lý thi hành án</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cục Thi hành án dân sự TP Hải Phòng - Hệ thống theo dõi hồ sơ thi hành án</title>
+    <link rel="icon" href="/img/bieutuong.svg" type="image/svg+xml">
 
-    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/giaodien.css" rel="stylesheet">
+
+    <style>
+        /* Ảnh nền banner vẽ bằng CSS (không cần file ảnh) */
+        .tha-hero {
+            position: relative;
+            color: #fff;
+            padding: 64px 0 96px;
+            background:
+                radial-gradient(circle at 15% 30%, rgba(246, 195, 67, .22), transparent 35%),
+                radial-gradient(circle at 90% 80%, rgba(255, 255, 255, .10), transparent 40%),
+                repeating-linear-gradient(135deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 14px),
+                linear-gradient(120deg, #5e0b0d 0%, #8f1518 45%, #b8242a 100%);
+            overflow: hidden;
+        }
+        .tha-hero h1 {
+            font-size: 2.3rem;
+            font-weight: 800;
+            line-height: 1.25;
+            text-transform: uppercase;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+        }
+        .tha-hero h1 span { color: var(--tha-vang); }
+        .tha-hero p.lead { color: #f6e3c8; max-width: 640px; }
+        .tha-hero .tha-hero-logo {
+            width: 230px;
+            opacity: .95;
+            filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .35));
+        }
+
+        /* Ô dịch vụ nhanh nổi lên trên banner */
+        .tha-dichvu { margin-top: -64px; position: relative; z-index: 2; }
+        .tha-dichvu-item {
+            display: block;
+            height: 100%;
+            background: #fff;
+            border: 1px solid var(--tha-vien);
+            border-top: 4px solid var(--tha-vang);
+            border-radius: var(--bs-border-radius);
+            box-shadow: 0 8px 24px rgba(60, 30, 10, .10);
+            padding: 22px 18px;
+            color: var(--tha-chu);
+            text-decoration: none;
+            transition: transform .15s, box-shadow .15s, border-color .15s;
+            cursor: pointer;
+        }
+        .tha-dichvu-item:hover {
+            transform: translateY(-4px);
+            border-top-color: var(--tha-do);
+            box-shadow: 0 12px 28px rgba(60, 30, 10, .16);
+            color: var(--tha-chu);
+        }
+        .tha-dichvu-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--tha-do-nhat);
+            color: var(--tha-do);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+        .tha-dichvu-item h6 { font-weight: 700; color: var(--tha-do); margin-bottom: 4px; }
+        .tha-dichvu-item p { font-size: .85rem; color: var(--tha-chu-phu); margin: 0; }
+
+        /* Quy trình 5 bước */
+        .tha-quytrinh { counter-reset: buoc; }
+        .tha-buoc {
+            position: relative;
+            text-align: center;
+            padding: 0 6px;
+        }
+        .tha-buoc::before {
+            counter-increment: buoc;
+            content: counter(buoc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            background: var(--tha-do);
+            color: var(--tha-vang);
+            font-weight: 800;
+            font-size: 1.2rem;
+            border: 3px solid var(--tha-vang);
+            position: relative;
+            z-index: 1;
+        }
+        .tha-buoc:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            top: 24px;
+            left: 50%;
+            width: 100%;
+            height: 2px;
+            background: repeating-linear-gradient(90deg, var(--tha-vang) 0 6px, transparent 6px 12px);
+        }
+        .tha-buoc h6 { font-weight: 700; margin-bottom: 4px; }
+        .tha-buoc p { font-size: .82rem; color: var(--tha-chu-phu); }
+        @media (max-width: 767.98px) {
+            .tha-buoc::after { display: none; }
+            .tha-hero h1 { font-size: 1.6rem; }
+        }
+
+        /* Tin nổi bật */
+        .tha-tin { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px dashed var(--tha-vien); }
+        .tha-tin:last-child { border-bottom: 0; }
+        .tha-tin-ngay {
+            flex-shrink: 0;
+            width: 62px;
+            text-align: center;
+            background: var(--tha-do-nhat);
+            border-radius: 6px;
+            padding: 6px 0;
+            color: var(--tha-do);
+            line-height: 1.1;
+        }
+        .tha-tin-ngay strong { display: block; font-size: 1.35rem; }
+        .tha-tin-ngay small { font-size: .7rem; text-transform: uppercase; }
+        .tha-tin h6 { font-size: .95rem; margin-bottom: 4px; }
+        .tha-tin p { font-size: .85rem; color: var(--tha-chu-phu); margin: 0; }
+    </style>
 </head>
 
 <body>
 
-    <!-- HEADER -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-danger">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="#">
-                CỤC THI HÀNH ÁN DÂN SỰ TP HẢI PHÒNG
+    <!-- THANH TRÊN CÙNG -->
+    <div class="tha-topbar">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span id="thaNgay"></span>
+            <span>
+                Đường dây nóng: <a href="tel:02253734879"><strong>0225 3734 879</strong></a>
+                <span class="mx-2">|</span>
+                <a href="#lienhe">Liên hệ</a>
+            </span>
+        </div>
+    </div>
+
+    <!-- ĐẦU TRANG -->
+    <header class="tha-header">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <a class="tha-brand" href="/trang-chu">
+                <img src="/img/bieutuong.svg" alt="Biểu tượng">
+                <span>
+                    <span class="tha-brand-phu">Hệ thống theo dõi tiến độ thi hành án</span>
+                    <span class="tha-brand-ten">Cục Thi hành án dân sự<br>thành phố Hải Phòng</span>
+                </span>
             </a>
-
-        <div class="ms-auto">
-        <button class="btn btn-light me-2" data-bs-toggle="modal" data-bs-target="#loginModal">Đăng nhập</button>
-        <a href="/tai-khoan/dang-ky" class="btn btn-outline-light">Đăng ký</a>
+            <div class="d-flex gap-2">
+                <button class="btn btn-tha-vang" data-bs-toggle="modal" data-bs-target="#loginModal">Đăng nhập</button>
+                <a href="/tai-khoan/dang-ky" class="btn btn-tha-trang">Đăng ký tài khoản</a>
+            </div>
         </div>
-        </div>
-    </nav>
+    </header>
 
-    <!-- MENU -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+    <!-- MENU NGANG -->
+    <nav class="tha-nav navbar navbar-expand-lg py-0">
         <div class="container">
-            <ul class="navbar-nav">
-                <li class="nav-item"><a class="nav-link active" href="/trang-chu">Trang chủ</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Giới thiệu</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Tra cứu hồ sơ</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Liên hệ</a></li>
-            </ul>
+            <button class="navbar-toggler my-2" type="button" data-bs-toggle="collapse" data-bs-target="#menuChinh">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuChinh">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link active" href="/trang-chu">Trang chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#gioithieu">Giới thiệu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#quytrinh">Quy trình</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">Tra cứu hồ sơ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#huongdan">Hướng dẫn</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#lienhe">Liên hệ</a></li>
+                </ul>
+            </div>
         </div>
     </nav>
 
     <!-- BANNER -->
-    <div class="container mt-3">
-        <div class="bg-secondary text-white text-center p-5 rounded">
-            <h2>HỆ THỐNG QUẢN LÝ THI HÀNH ÁN DÂN SỰ</h2>
-            <p>Hỗ trợ quản lý, theo dõi và tra cứu hồ sơ nhanh chóng</p>
-        </div>
-    </div>
-
-    <!-- CONTENT -->
-    <div class="container mt-4">
-        <div class="row">
-
-            <!-- LEFT -->
-            <div class="col-md-8">
-                <h4>Giới thiệu hệ thống</h4>
-                <p>
-                    Hệ thống website quản lý tiến độ thực hiện hồ sơ thi hành án dân sự
-                    giúp nâng cao hiệu quả quản lý, hỗ trợ công chức và người dân
-                    tra cứu thông tin một cách minh bạch và nhanh chóng.
-                </p>
-
-                <div class="card mb-3">
-                    <div class="card-header bg-danger text-white">
-                        Tính năng chính
+    <section class="tha-hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1>Hệ thống quản lý<br><span>tiến độ thi hành án dân sự</span></h1>
+                    <p class="lead mt-3">
+                        Gửi hồ sơ yêu cầu thi hành án trực tuyến, theo dõi tiến độ xử lý minh bạch
+                        và nhận thông báo kết quả qua tin nhắn SMS.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <button class="btn btn-tha-vang btn-lg" data-bs-toggle="modal" data-bs-target="#loginModal">Gửi hồ sơ trực tuyến</button>
+                        <a href="#quytrinh" class="btn btn-tha-trang btn-lg">Xem quy trình</a>
                     </div>
-                    <div class="card-body">
-                        <ul>
-                            <li>Quản lý hồ sơ thi hành án</li>
-                            <li>Theo dõi tiến độ xử lý</li>
-                            <li>Tra cứu hồ sơ</li>
-                            <li>Phân công xử lý</li>
+                </div>
+                <div class="col-lg-4 d-none d-lg-flex justify-content-center">
+                    <img class="tha-hero-logo" src="/img/bieutuong.svg" alt="">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DỊCH VỤ NHANH -->
+    <section class="container tha-dichvu">
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <a class="tha-dichvu-item" href="/tai-khoan/dang-ky">
+                    <div class="tha-dichvu-icon">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                    </div>
+                    <h6>Đăng ký tài khoản</h6>
+                    <p>Gửi yêu cầu cấp tài khoản, nhận tên đăng nhập qua SMS</p>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a class="tha-dichvu-item" data-bs-toggle="modal" data-bs-target="#loginModal">
+                    <div class="tha-dichvu-icon">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                    </div>
+                    <h6>Gửi hồ sơ thi hành án</h6>
+                    <p>Nộp đơn và bản án trực tuyến, không cần đến trụ sở</p>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a class="tha-dichvu-item" data-bs-toggle="modal" data-bs-target="#loginModal">
+                    <div class="tha-dichvu-icon">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </div>
+                    <h6>Tra cứu tiến độ</h6>
+                    <p>Theo dõi từng giai đoạn xử lý hồ sơ của bạn</p>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a class="tha-dichvu-item" href="#lienhe">
+                    <div class="tha-dichvu-icon">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    </div>
+                    <h6>Hỗ trợ trực tuyến</h6>
+                    <p>Đường dây nóng và địa chỉ tiếp công dân</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="container mt-5">
+        <div class="row g-4">
+
+            <!-- CỘT TRÁI -->
+            <div class="col-lg-8">
+
+                <section id="gioithieu" class="mb-5">
+                    <h2 class="tha-tieude">Giới thiệu hệ thống</h2>
+                    <p>
+                        Hệ thống quản lý tiến độ thực hiện hồ sơ thi hành án dân sự giúp nâng cao hiệu quả quản lý,
+                        hỗ trợ công chức, chấp hành viên và người dân tra cứu thông tin một cách
+                        <strong>minh bạch, nhanh chóng</strong>.
+                    </p>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <div class="tha-box h-100 mb-0">
+                                <div class="tha-box-body">
+                                    <h6 class="text-danger fw-bold">Đối với người dân</h6>
+                                    <ul class="tha-list small">
+                                        <li>Gửi hồ sơ và bản án trực tuyến</li>
+                                        <li>Theo dõi tiến độ từng giai đoạn</li>
+                                        <li>Phản hồi trực tiếp với chấp hành viên</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="tha-box h-100 mb-0">
+                                <div class="tha-box-body">
+                                    <h6 class="text-danger fw-bold">Đối với cơ quan thi hành án</h6>
+                                    <ul class="tha-list small">
+                                        <li>Tiếp nhận, phân loại và phân công hồ sơ</li>
+                                        <li>Cập nhật tiến độ, lập phiếu thu</li>
+                                        <li>Báo cáo, thống kê theo thời gian</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="quytrinh" class="mb-5">
+                    <h2 class="tha-tieude">Quy trình giải quyết hồ sơ</h2>
+                    <div class="row row-cols-2 row-cols-md-5 g-3 tha-quytrinh">
+                        <div class="col tha-buoc">
+                            <h6>Gửi hồ sơ</h6>
+                            <p>Người dân nộp đơn và bản án trực tuyến</p>
+                        </div>
+                        <div class="col tha-buoc">
+                            <h6>Xác nhận</h6>
+                            <p>Công chức kiểm tra, cấp mã hồ sơ</p>
+                        </div>
+                        <div class="col tha-buoc">
+                            <h6>Phân công</h6>
+                            <p>Giao cho chấp hành viên phụ trách</p>
+                        </div>
+                        <div class="col tha-buoc">
+                            <h6>Thi hành án</h6>
+                            <p>Tự nguyện, xác minh điều kiện, cưỡng chế</p>
+                        </div>
+                        <div class="col tha-buoc">
+                            <h6>Hoàn thành</h6>
+                            <p>Kết thúc thi hành án, lập phiếu thu</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="huongdan" class="mb-5">
+                    <h2 class="tha-tieude">Hướng dẫn sử dụng</h2>
+                    <div class="tha-box">
+                        <div class="tha-box-body py-1">
+                            <div class="tha-tin">
+                                <div class="tha-tin-ngay"><strong>01</strong><small>Bước</small></div>
+                                <div>
+                                    <h6>Đăng ký tài khoản</h6>
+                                    <p>Bấm <a href="/tai-khoan/dang-ky">Đăng ký tài khoản</a>, điền thông tin cá nhân và xác thực số điện thoại bằng mã OTP.
+                                       Sau khi được duyệt, tên đăng nhập và mật khẩu được gửi qua SMS.</p>
+                                </div>
+                            </div>
+                            <div class="tha-tin">
+                                <div class="tha-tin-ngay"><strong>02</strong><small>Bước</small></div>
+                                <div>
+                                    <h6>Đăng nhập và đổi mật khẩu</h6>
+                                    <p>Đăng nhập bằng tài khoản được cấp, nhập mã OTP và đặt mật khẩu mới ở lần đăng nhập đầu tiên.</p>
+                                </div>
+                            </div>
+                            <div class="tha-tin">
+                                <div class="tha-tin-ngay"><strong>03</strong><small>Bước</small></div>
+                                <div>
+                                    <h6>Gửi hồ sơ thi hành án</h6>
+                                    <p>Chọn loại hồ sơ, nhập nội dung yêu cầu và đính kèm bản án (PDF, JPG, PNG).</p>
+                                </div>
+                            </div>
+                            <div class="tha-tin">
+                                <div class="tha-tin-ngay"><strong>04</strong><small>Bước</small></div>
+                                <div>
+                                    <h6>Theo dõi tiến độ</h6>
+                                    <p>Vào mục Tra cứu để xem trạng thái, giai đoạn thi hành án và trao đổi với chấp hành viên.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- CỘT PHẢI -->
+            <aside class="col-lg-4">
+                <div class="tha-box">
+                    <div class="tha-box-head">Tài khoản</div>
+                    <div class="tha-box-body text-center">
+                        <p class="small text-muted mb-3">Đăng nhập để gửi và theo dõi hồ sơ thi hành án của bạn.</p>
+                        <button class="btn btn-danger w-100 mb-2" data-bs-toggle="modal" data-bs-target="#loginModal">Đăng nhập</button>
+                        <a href="/tai-khoan/dang-ky" class="btn btn-outline-danger w-100">Đăng ký tài khoản</a>
+                    </div>
+                </div>
+
+                <div class="tha-box">
+                    <div class="tha-box-head">Văn bản điều hành</div>
+                    <div class="tha-box-body py-2">
+                        <ul class="tha-list">
+                            <li>Văn bản trung ương</li>
+                            <li>Văn bản địa phương</li>
                         </ul>
                     </div>
                 </div>
-            </div>
 
-            <!-- RIGHT -->
-            <div class="col-md-4">
-
-                <div class="card mb-3">
-                    <div class="card-header bg-danger text-white">
-                        Văn bản điều hành
-                    </div>
-                    <div class="card-body">
-                        <p>Văn bản trung ương</p>
-                        <p>Văn bản địa phương</p>
+                <div class="tha-box">
+                    <div class="tha-box-head">Thông báo</div>
+                    <div class="tha-box-body py-2">
+                        <ul class="tha-list">
+                            <li>Lịch làm việc</li>
+                            <li>Thông báo thi hành án</li>
+                        </ul>
                     </div>
                 </div>
 
-                <div class="card mb-3">
-                    <div class="card-header bg-danger text-white">
-                        Thông báo
-                    </div>
-                    <div class="card-body">
-                        <p>Lịch làm việc</p>
-                        <p>Thông báo thi hành án</p>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-header bg-danger text-white">
-                        Hỗ trợ
-                    </div>
-                    <div class="card-body">
-                        <p>Đường dây nóng: 02433.xxx.xxx</p>
-                        <p>Hướng dẫn sử dụng</p>
+                <div class="tha-box" id="hotro">
+                    <div class="tha-box-head">Hỗ trợ</div>
+                    <div class="tha-box-body">
+                        <p class="mb-1 small text-muted">Đường dây nóng</p>
+                        <p class="fs-4 fw-bold mb-2"><a href="tel:02253734879" class="text-danger text-decoration-none">0225 3734 879</a></p>
+                        <p class="small text-muted mb-2">Giờ làm việc: Thứ Hai - Thứ Sáu<br>Sáng 7h30 - 11h30, chiều 13h30 - 17h00</p>
+                        <p class="small mb-0"><strong>Địa chỉ:</strong> Lô CC-20 Khu đô thị, P. Hồ Sen, Cầu Rào 2, An Biên, Hải Phòng</p>
                     </div>
                 </div>
+            </aside>
+        </div>
+    </main>
 
+    <!-- CHÂN TRANG -->
+    <footer class="tha-footer" id="lienhe">
+        <div class="container py-4">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <div class="tha-brand mb-2">
+                        <img src="/img/bieutuong.svg" alt="" style="width:48px;height:48px">
+                        <span>
+                            <span class="tha-brand-phu">Hệ thống theo dõi tiến độ thi hành án</span>
+                            <span class="tha-brand-ten" style="font-size:1rem">Cục THADS TP Hải Phòng</span>
+                        </span>
+                    </div>
+                    <p class="mb-0">Hỗ trợ quản lý, theo dõi và tra cứu hồ sơ thi hành án dân sự nhanh chóng, minh bạch.</p>
+                </div>
+                <div class="col-md-4">
+                    <h6>Liên hệ</h6>
+                    <p class="mb-1">Địa chỉ: Lô CC-20 Khu đô thị, P. Hồ Sen, Cầu Rào 2, An Biên, Hải Phòng</p>
+                    <p class="mb-0">Đường dây nóng: <a href="tel:02253734879">0225 3734 879</a></p>
+                </div>
+                <div class="col-md-3">
+                    <h6>Liên kết nhanh</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-1"><a href="/tai-khoan/dang-ky">Đăng ký tài khoản</a></li>
+                        <li class="mb-1"><a href="#" data-bs-toggle="modal" data-bs-target="#loginModal">Đăng nhập</a></li>
+                        <li class="mb-1"><a href="#quytrinh">Quy trình giải quyết hồ sơ</a></li>
+                        <li><a href="#huongdan">Hướng dẫn sử dụng</a></li>
+                    </ul>
+                </div>
             </div>
         </div>
-    </div>
-
-    <!-- FOOTER -->
-    <footer class="bg-dark text-white text-center p-3 mt-4">
-        © 2026 - Hệ thống quản lý thi hành án dân sự Hải Phòng
+        <div class="tha-footer-duoi">
+            <div class="container text-center">© 2026 - Hệ thống quản lý thi hành án dân sự Hải Phòng</div>
+        </div>
     </footer>
 
     <!-- ================= LOGIN MODAL (3 bước: mật khẩu -> OTP -> đổi mật khẩu lần đầu) ================= -->
@@ -257,6 +576,7 @@
     </div>
 
     <!-- Bootstrap JS -->
+    <script src="/js/giaodien.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>

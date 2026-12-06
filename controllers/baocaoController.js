@@ -206,7 +206,8 @@ const getDoanhThuTheoThang = async (req, res) => {
 /* ================== Lập phiếu thu cho hồ sơ đã hoàn thành ================== */
 // Án phí lấy theo bảng án phí của loại hồ sơ (công chức có thể chỉnh), tiền thi hành án nếu có
 const createPhieuThu = async (req, res) => {
-   const { accountId, hinhthuc } = req.body;
+   const { hinhthuc } = req.body;
+   const accountId = String(req.account._id);   // công chức lập phiếu là người đang đăng nhập
    const anphi = Number(req.body.anphi);
    const tienthihanhan = req.body.tienthihanhan === "" || req.body.tienthihanhan == null
       ? 0

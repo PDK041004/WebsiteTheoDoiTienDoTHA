@@ -422,15 +422,12 @@ package.json                        Thêm multer
 
 ## Hạn chế hiện tại
 
-- **Chưa có phân quyền thật ở API:**
-  - Tài khoản đăng nhập chỉ lưu ở `localStorage`. Server tin `accountId` / `officerId` do trình duyệt gửi lên, nên ai biết id tài khoản của người khác vẫn gọi API thay họ được.
-  - File bản án trong `/uploads` mở được nếu có link (tên file được đặt ngẫu nhiên).
-  - Đợt 3 đã bỏ tra cứu theo CCCD, vì trước đó ai biết CCCD của người khác cũng xem được hồ sơ của họ.
+- **Phân quyền API** (`middlewares/requireRole.js`): mọi trang và API kiểm tra cookie đăng nhập và vai trò. Server lấy người thao tác từ phiên đăng nhập, không tin `accountId` / `officerId` trình duyệt gửi lên. File bản án trong `/uploads` phải đăng nhập; người dân chỉ mở được file trong hồ sơ của mình.
 - **Mức án phí mẫu** (Dân sự 300.000 đ, Hình sự 200.000 đ, ...) **chưa được đối chiếu** với văn bản về án phí. Danh sách **căn cứ cưỡng chế** là bản soạn sẵn. Cần kiểm tra cả hai trước khi dùng thật.
 - Bảng án phí trên database chung đang trống: cần vào mục **Bảng án phí** bấm "Thêm mức mẫu còn thiếu" rồi chỉnh lại.
-- Loại hồ sơ "Trọng tải thương mại" có lẽ là lỗi chính tả của "Trọng tài thương mại". Tên này được giữ nguyên để khớp dữ liệu cũ.
+- Danh sách loại hồ sơ nằm ở `views/js/loaihoso.js` (dùng chung cho trang người dân, công chức và án phí mẫu). Đã đổi "Trọng tải thương mại" → "Trọng tài thương mại" và "Tín dụng ngân hàng" → "Án tín dụng ngân hàng"; dữ liệu cũ đổi theo bằng `node scripts/doi-ten-loai-ho-so.js --xac-nhan`.
 - Bước **Xác nhận điều kiện** chỉ đi tiếp được sang Cưỡng chế, chưa có lựa chọn "không có điều kiện thi hành".
-- Người lập phiếu thu lấy từ tài khoản đang đăng nhập, lưu ở `localStorage` của trình duyệt. Trang công chức chưa kiểm tra đăng nhập.
+- Người lập phiếu thu lấy từ phiên đăng nhập trên server.
 - Hồ sơ gửi trước đợt 3 chưa gắn với tài khoản người dân (`nguoigui` rỗng) nên không hiện ở trang Tra cứu và không gửi phản hồi được.
 - Trang **quản lý tài khoản** (`views/taikhoan.html`) vẫn gọi các route `/users` viết cho MySQL, nên chưa hoạt động.
 - Nếu hai công chức cùng phân công cho một chấp hành viên vào đúng một thời điểm, số hồ sơ có thể vượt 200 một chút.

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Biểu tượng chung của hệ thống: vòng tròn đỏ viền vàng, ngôi sao vàng -->
+  <circle cx="50" cy="50" r="47" fill="#a3191c" stroke="#f6c343" stroke-width="5"/>
+  <circle cx="50" cy="50" r="38" fill="none" stroke="#f6c343" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <polygon fill="#f6c343" points="50,16 57.6,37.2 80.2,37.9 62.4,51.8 68.7,73.6 50,60.9 31.3,73.6 37.6,51.8 19.8,37.9 42.4,37.2"/>
+  <g stroke="#f6c343" stroke-width="2.2" fill="none" stroke-linecap="round">
+    <line x1="34" y1="83" x2="66" y2="83"/>
+  </g>
+</svg>

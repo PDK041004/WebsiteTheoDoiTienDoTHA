@@ -3,53 +3,68 @@ const router = express.Router();
 const path = require("path");
 const hosoController = require(path.join(__dirname, "..", "..", "controllers", "hosoController.js"));
 const { uploadBanAn } = require(path.join(__dirname, "..", "..", "configs", "upload.js"));
+const { ROLES, requireRole } = require(path.join(__dirname, "..", "..", "middlewares", "requireRole"));
 
-// Danh sách hồ sơ / người dân gửi hồ sơ kèm bản án
-router.route("/")
-   .get(hosoController.getAllHoSo)
-   .post(uploadBanAn, hosoController.createHoSo);
+// Người thao tác lấy từ phiên đăng nhập (req.account), không nhận accountId/officerId từ trình duyệt
+const nguoiDan = requireRole(ROLES.NGUOI_DAN);
+const chapHanhVien = requireRole(ROLES.CHAP_HANH_VIEN);
+const congChuc = requireRole(ROLES.CONG_CHUC, ROLES.ADMIN);   // admin được vào trang công chức như trước
 
-// Trang Tra cứu: thông tin và toàn bộ hồ sơ của tài khoản người dân (?accountId=<id>)
-router.get("/nguoi-dan", hosoController.getHoSoNguoiDan);
+/* ================== Người dân ================== */
+// Gửi hồ sơ kèm bản án
+router.post("/", nguoiDan, uploadBanAn, hosoController.createHoSo);
 
-// Hồ sơ chờ công chức xác nhận
-router.get("/cho-xac-nhan", hosoController.getPendingHoSo);
+// Trang Tra cứu: thông tin và toàn bộ hồ sơ của người dân đang đăng nhập
+router.get("/nguoi-dan", nguoiDan, hosoController.getHoSoNguoiDan);
 
-// Hồ sơ đã xác nhận, chưa phân công
-router.get("/chua-phan-cong", hosoController.getUnassignedHoSo);
+// Gửi bổ sung bản án
+router.put("/:id/bo-sung", nguoiDan, uploadBanAn, hosoController.supplementHoSo);
 
-// Công chức phân công hồ sơ cho chấp hành viên
-router.put("/phan-cong", hosoController.assignHoSo);
+// Hủy đăng ký hồ sơ (khi hồ sơ chưa được xác nhận)
+router.put("/:id/huy-dang-ky", nguoiDan, hosoController.huyDangKyHoSo);
 
-// Hồ sơ được phân công cho một chấp hành viên (?officerId=<id>)
-router.get("/cua-toi", hosoController.getMyHoSo);
+// Gửi phản hồi cho chấp hành viên phụ trách (`{ noidung }`)
+router.post("/:id/phan-hoi", nguoiDan, hosoController.sendPhanHoi);
 
-// Công chức xác nhận / yêu cầu bổ sung
-router.put("/:id/xac-nhan", hosoController.confirmHoSo);
-router.put("/:id/yeu-cau-bo-sung", hosoController.requestSupplement);
+// Đánh dấu đã đọc câu trả lời
+router.put("/:id/phan-hoi/da-xem", nguoiDan, hosoController.xemTraLoi);
 
-// Chấp hành viên xác minh đã nhận hồ sơ
-router.put("/:id/nhan-ho-so", hosoController.receiveHoSo);
+/* ================== Công chức ================== */
+// Danh sách toàn bộ hồ sơ (dùng cho mục Danh mục hồ sơ)
+router.get("/", congChuc, hosoController.getAllHoSo);
+
+// Hồ sơ chờ xác nhận / đã xác nhận chưa phân công
+router.get("/cho-xac-nhan", congChuc, hosoController.getPendingHoSo);
+router.get("/chua-phan-cong", congChuc, hosoController.getUnassignedHoSo);
+
+// Phân công hồ sơ cho chấp hành viên (`{ hosoIds, officerId }`: officerId là CHV được giao)
+router.put("/phan-cong", congChuc, hosoController.assignHoSo);
+
+// Xử lý đăng ký hồ sơ: xác nhận / yêu cầu bổ sung / hủy hồ sơ
+router.put("/:id/xac-nhan", congChuc, hosoController.confirmHoSo);
+router.put("/:id/yeu-cau-bo-sung", congChuc, hosoController.requestSupplement);
+router.put("/:id/huy", congChuc, hosoController.huyHoSo);
+
+// Xếp hồ sơ vào danh mục (`{ danhmuc }`)
+router.put("/:id/danh-muc", congChuc, hosoController.capNhatDanhMuc);
+
+/* ================== Chấp hành viên ================== */
+// Hồ sơ được phân công cho chấp hành viên đang đăng nhập
+router.get("/cua-toi", chapHanhVien, hosoController.getMyHoSo);
+
+// Xác minh đã nhận hồ sơ
+router.put("/:id/nhan-ho-so", chapHanhVien, hosoController.receiveHoSo);
 
 // Căn cứ được chọn khi chuyển sang giai đoạn Cưỡng chế
-router.get("/can-cu-cuong-che", hosoController.getCanCuCuongChe);
+router.get("/can-cu-cuong-che", chapHanhVien, hosoController.getCanCuCuongChe);
 
-// Chấp hành viên cập nhật tiến độ / chuyển giai đoạn thi hành án
-router.put("/:id/tien-do", hosoController.updateTienDo);
+// Cập nhật tiến độ / chuyển giai đoạn thi hành án
+router.put("/:id/tien-do", chapHanhVien, hosoController.updateTienDo);
 
-// Chấp hành viên cập nhật nội dung, trạng thái, tài liệu hồ sơ
-router.put("/:id/cap-nhat", uploadBanAn, hosoController.updateHoSo);
+// Cập nhật nội dung, trạng thái, tài liệu hồ sơ
+router.put("/:id/cap-nhat", chapHanhVien, uploadBanAn, hosoController.updateHoSo);
 
-// Người dân gửi phản hồi cho chấp hành viên phụ trách (`{ accountId, noidung }`)
-router.post("/:id/phan-hoi", hosoController.sendPhanHoi);
-
-// Người dân đánh dấu đã đọc câu trả lời (`{ accountId }`)
-router.put("/:id/phan-hoi/da-xem", hosoController.xemTraLoi);
-
-// Chấp hành viên trả lời một phản hồi (`{ officerId, noidung }`)
-router.put("/:id/phan-hoi/:phanhoiId/tra-loi", hosoController.traLoiPhanHoi);
-
-// Người dân gửi bổ sung bản án
-router.put("/:id/bo-sung", uploadBanAn, hosoController.supplementHoSo);
+// Trả lời một phản hồi của người dân (`{ noidung }`)
+router.put("/:id/phan-hoi/:phanhoiId/tra-loi", chapHanhVien, hosoController.traLoiPhanHoi);
 
 module.exports = router;
